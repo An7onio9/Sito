@@ -397,11 +397,12 @@ footer .contact-item a {
 }
 
 .subtitle {
-  margin-left: auto;
-  margin-right: auto;
-  display: inline-block;
+  display: block;
+  box-sizing: border-box; /* il padding dei <p> non fa più sforare la larghezza */
   max-width: 650px;
   margin: 0 auto;
+  text-align: center;
+  text-wrap: balance; /* righe bilanciate, niente parola sola in fondo */
 }
 
 @media (max-width: 600px) {
