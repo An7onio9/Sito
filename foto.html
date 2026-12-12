@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Antonio Costantino | Foto</title>
-  <meta name="description" content="Foto e riprese aeree con drone DJI Mini 3 Pro: borghi, eventi, mare e territorio. Contattami per richiedere un lavoro.">
+  <meta name="description" content="Galleria di foto e video aerei realizzati con drone: borghi, eventi e territorio.">
   <meta property="og:title" content="Antonio Costantino | Foto e Video aerei">
-  <meta property="og:description" content="Foto e riprese aeree con drone per valorizzare il territorio.">
+  <meta property="og:description" content="Galleria di foto e video aerei realizzati con drone: borghi, eventi e territorio.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://sito-pi-lilac.vercel.app/png/gissi.jpg">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -62,10 +62,9 @@
     <section class="page-intro">
     <div class="intro-content">
       <p>
-      In questa sezione raccolgo i miei scatti e video meglio riusciti, realizzati tutti con un DJI Mini 3 Pro.
-      Il mio <strong>obiettivo</strong> è puntare alla valorizzazione del territorio 
-      attraverso una <strong>prospettiva diversa</strong>.
-    </p>
+      Foto e riprese aeree realizzate con un DJI Mini 3 Pro per raccontare il <strong>territorio</strong>
+      da una <strong>prospettiva diversa</strong>: borghi, eventi e paesaggi.
+      </p>
     <div class="intro-line"></div>
   </div>
     <a class="credential-badge" href="chi%20sono.html">
@@ -398,8 +397,8 @@
     }
   });
 
-  // Deterrente leggero solo sulle immagini (la vera protezione sono watermark e bassa risoluzione)
-  document.querySelectorAll('.gallery-item img, #modalImg').forEach(el => el.addEventListener('contextmenu', e => e.preventDefault()));
+  // Deterrente leggero: niente menu del tasto destro su galleria, banner e finestra ingrandita (il resto della pagina resta normale)
+  document.querySelectorAll('.gallery-item, .modal, .hero-banner').forEach(el => el.addEventListener('contextmenu', e => e.preventDefault()));
 
   // --- FILTRO GALLERIA ---
   const filterButtons = document.querySelectorAll('.filter-btn');

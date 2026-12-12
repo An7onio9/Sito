@@ -660,3 +660,16 @@ body.loaded #page-content {
     font-family: 'Inter', sans-serif; font-size: 0.9rem; letter-spacing: 1px;
   }
 }
+
+/* ===== DETERRENTE TOCCO PROLUNGATO (telefono) ===== */
+/* Foto e video non ricevono il tocco: lo riceve il contenitore (la card o il layer di protezione),
+   quindi il menu "salva immagine" non compare. I click sulle card funzionano come prima. */
+.gallery-item img,
+.gallery-item video,
+#modalImg,
+.hero-img {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
