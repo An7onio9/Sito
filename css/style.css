@@ -1,504 +1,286 @@
-/* --- Stile generale --- */
-/* Impedisce di trascinare le immagini fuori dal sito */
-img {
-  -webkit-user-drag: none;
-  -khtml-user-drag: none;
-  -moz-user-drag: none;
-  -o-user-drag: none;
-  user-select: none;
+:root{--bg:#1E1E1E;--card:#252525;--mut:rgba(255,255,255,.68);--ac:#4f8cff;--ok:#6fbf6d}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:#fff;font:300 1.05rem/1.7 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.2}
+a{color:var(--ac);text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+h2,h1.pg{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:10px}
+.lead{color:var(--mut);max-width:60ch;margin-bottom:30px}
+.btn{display:inline-block;padding:12px 26px;border-radius:50px;background:var(--ac);color:#fff;border:1px solid var(--ac);font:600 .95rem Poppins,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.4)}
+.btn.sm{padding:8px 18px;font-size:.85rem}
+.btn:hover{filter:brightness(1.12)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+
+/* Menu */
+header{position:sticky;top:0;z-index:50;background:rgba(30,30,30,.88);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav{display:flex;align-items:center;gap:18px;height:64px}
+.logo{font:600 1.1rem Poppins,sans-serif;color:#fff;margin-right:auto}.logo span{color:var(--ac)}
+nav ul{display:flex;gap:22px;list-style:none;padding:0}
+nav ul a{color:var(--mut);font-size:.95rem}nav ul a:hover{color:#fff}
+.burger{display:none;background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+@media(max-width:760px){
+ .burger{display:block}
+ nav ul{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:18px;padding:20px;background:var(--bg);border-bottom:1px solid rgba(255,255,255,.08)}
+ nav ul.open{display:flex}nav ul a{font-size:1.1rem}
 }
 
-/* Evita che su mobile appaia il menu "salva" tenendo premuto */
-.gallery-item img, #modalImg {
-  -webkit-touch-callout: none;
+/* Hero */
+.hero{min-height:82vh;display:grid;place-items:center;text-align:center;padding:90px 0;background:linear-gradient(rgba(30,30,30,.4),var(--bg)),url(../png/foto/gissi.jpg) center/cover,#222}
+.hero h1{font-size:clamp(2rem,6vw,3.6rem);margin-bottom:14px;text-wrap:balance}
+.hero p{max-width:52ch;margin:0 auto 26px;color:rgba(255,255,255,.9);text-wrap:balance}
+.badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+.badge{font-size:.85rem;padding:7px 14px;border-radius:50px;border:1px solid rgba(111,191,109,.55);background:rgba(0,0,0,.35)}
+.badge b{color:var(--ok)}
+
+/* Galleria */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.chip{background:none;color:var(--mut);border:1px solid rgba(79,140,255,.35);padding:9px 18px;border-radius:50px;font:500 .9rem Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tile{position:relative;aspect-ratio:16/9;border:0;padding:0;border-radius:10px;overflow:hidden;background:#151515;cursor:pointer;text-align:left;color:#fff}
+.tile[hidden]{display:none}
+.tile img{width:100%;height:100%;object-fit:cover;pointer-events:none;transition:transform .5s}
+.tile:hover img{transform:scale(1.05)}
+.cap{position:absolute;inset:auto 0 0;padding:36px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.cap b{display:block;font:600 1rem Poppins,sans-serif}.cap small{color:var(--mut)}
+.tile[data-t=video]::after{content:"▶";position:absolute;top:50%;left:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;padding-left:3px}
+
+/* Card */
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border-radius:16px;padding:26px;border:1px solid rgba(79,140,255,.12)}
+.card h3{font-size:1.15rem;margin-bottom:8px}
+.card p{color:var(--mut);font-size:.95rem;margin-bottom:12px}
+.card .links a{display:inline-block;margin-right:16px;font:500 .92rem Inter,sans-serif}
+.steps{margin-top:26px;color:var(--mut)}
+.alt{background:#191919}
+
+/* Chi sono */
+.about{display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.about img{width:160px;height:160px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);background:#fff}
+.about div{flex:1;min-width:260px}
+.about p{color:var(--mut);margin-bottom:16px}
+.contact .row{display:flex;flex-wrap:wrap;gap:12px}
+footer{padding:28px 20px;text-align:center;font-size:.85rem;color:rgba(255,255,255,.45)}
+
+/* Anteprima ingrandita */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;padding:60px 16px 90px}
+.lb.on{display:flex}
+.lb img,.lb video{max-width:100%;max-height:60vh;border-radius:8px;background:#000}
+.lb .info{margin-top:16px;text-align:center;max-width:60ch}
+.lb h3{font-size:1.3rem}.lb p{color:var(--mut);font-size:.95rem}
+.lb .x,.lb .nv{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:#fff;font-size:1.4rem;cursor:pointer}
+.lb .x{top:10px;right:10px}.lb .nv{bottom:20px}.lb .p{left:16px}.lb .n{right:16px}
+.lb .ct{position:absolute;bottom:32px;color:var(--mut);font-size:.9rem}
+@media(min-width:800px){.lb .nv{top:50%;bottom:auto;transform:translateY(-50%)}.lb .ct{bottom:20px}.lb img,.lb video{max-height:72vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== v2: look editoriale "cartografico" ===== */
+:root{--bg:#0c1520;--card:#122030;--alt:#0f1b29;--tx:#e9eff6;--mut:rgba(233,239,246,.66);--line:rgba(233,239,246,.14);--ac:#6db3f2;--ac2:#6db3f2;--on-ac:#08131f;--ok:#7fd1a8;--hdr:rgba(12,21,32,.88);--hf:#0c1520;--contour:rgba(233,239,246,.045)}
+:root{--serif:Fraunces,Georgia,serif;--sans:"DM Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
+body{color:var(--tx);font:400 1.02rem/1.7 var(--sans)}
+main{counter-reset:s}
+section{padding:96px 0}
+h1,h2,h3,.logo,.cap b{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+h1 em{font-style:italic;font-weight:400;color:var(--ac)}
+h2,h1.pg{counter-increment:s;font-size:clamp(2rem,5vw,3.2rem);margin-bottom:14px}
+h2::before,h1.pg::before{content:"0" counter(s) " —";display:block;font:400 .78rem var(--mono);letter-spacing:.14em;color:var(--ac);margin-bottom:14px}
+.btn,.chip,.badge,.card .links a,.lb .ct,.cap small,nav ul a,.hero .eyebrow{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.76rem}
+header{background:var(--hdr);border-color:var(--line)}
+.logo{font-size:1.2rem}
+nav ul a{color:var(--mut)}
+.btn{border-radius:2px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:500;padding:13px 24px}
+.btn.ghost{background:transparent;color:var(--tx);border-color:var(--line)}
+.btn.sm{padding:9px 16px}
+.hero{background:linear-gradient(rgba(10,12,14,.4),var(--hf)),url(../png/foto/gissi.jpg) center/cover,#1a1612}
+.hero h1{font-size:clamp(2.4rem,7vw,5rem);font-weight:400;margin-bottom:18px}
+.hero .eyebrow{color:var(--ac2);margin:0 auto 20px;max-width:none}
+.hero h1,.hero p{color:#f4efe6}.hero h1 em{color:var(--ac2)}
+.badge{border:1px solid rgba(255,255,255,.28);border-radius:2px;background:rgba(10,12,14,.55);color:#f4efe6;font-size:.72rem}.badge b{color:#8fd1a8}
+.chip{border-radius:2px;border-color:var(--line);color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+.tile{border-radius:2px;color:#fff}.cap small{color:rgba(255,255,255,.7)}
+.cap{background:linear-gradient(transparent,rgba(15,17,19,.94))}
+.card{border:1px solid var(--line);border-radius:2px;transition:border-color .3s}
+.card:hover{border-color:var(--ac)}
+.card h3{font-size:1.35rem}
+.card .links a{color:var(--ac)}
+.alt{background:var(--alt) repeating-radial-gradient(circle at 88% 12%,transparent 0 26px,var(--contour) 26px 27px)}.lb{color:#f1ece4;--mut:rgba(241,236,228,.68)}footer{color:var(--mut)}
+.about img{border:1px solid var(--ac);border-radius:4px;width:180px;height:220px}
+.lb .x,.lb .nv{border-radius:2px;font-family:var(--sans)}
+@media(max-width:760px){nav ul a{font-size:.85rem}section{padding:72px 0}}
+/* Menu in alto e badge: DM Sans al posto del mono */
+nav ul a{font-family:var(--sans);text-transform:none;letter-spacing:.01em;font-size:.95rem;font-weight:500}
+.badge{font-family:var(--sans);text-transform:none;letter-spacing:.01em;font-size:.88rem;font-weight:500}
+@media(max-width:760px){nav ul a{font-size:1.05rem}}
+/* Pulsanti (Contattami, contatti in fondo) e filtri della galleria: DM Sans */
+.btn,.chip{font-family:var(--sans);text-transform:none;letter-spacing:.01em;font-weight:500;font-size:.95rem}
+.btn.sm{font-size:.9rem}
+.chip{font-size:.9rem}
+
+nav ul a[aria-current]{color:var(--tx);border-bottom:1px solid var(--ac);padding-bottom:3px}
+footer a{color:var(--mut)}footer a:hover{color:var(--ac)}footer p+p{margin-top:6px}
+
+/* Galleria: i lavori oltre i primi restano nascosti finché non si preme "Mostra altro" */
+.grid:not(.open) .tile.more{display:none}
+.more-wrap{text-align:center;margin-top:28px}
+#more[hidden]{display:none}
+
+/* ===== Elementi grafici ===== */
+.hero{position:relative;overflow:hidden;background:#1a1612}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,12,14,.4),var(--hf)),url(../png/foto/gissi.jpg) center/cover;animation:zoom 28s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.09)}}
+.hero>.wrap{position:relative;z-index:2}
+.reticle{position:absolute;inset:22px;z-index:2;pointer-events:none;color:rgba(244,239,230,.75);font:400 .72rem var(--mono);letter-spacing:.14em}
+.reticle i{position:absolute;width:30px;height:30px;border:0 solid currentColor}
+.reticle i:nth-child(1){top:0;left:0;border-width:2px 0 0 2px}.reticle i:nth-child(2){top:0;right:0;border-width:2px 2px 0 0}
+.reticle i:nth-child(3){bottom:0;left:0;border-width:0 0 2px 2px}.reticle i:nth-child(4){bottom:0;right:0;border-width:0 2px 2px 0}
+.reticle b{position:absolute;font-weight:400}.rec{top:12px;left:44px;animation:blink 1.6s steps(2) infinite}.cam{bottom:12px;right:44px}
+@keyframes blink{50%{opacity:.35}}
+.progress{position:fixed;top:0;left:0;width:100%;height:2px;background:var(--ac);transform:scaleX(0);transform-origin:0 50%;z-index:60}
+.strip{border-block:1px solid var(--line);padding:16px 0}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
+.strip span{font:400 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.strip a{font:italic 400 1.1rem var(--serif);color:var(--tx)}.strip a:hover{color:var(--ac)}
+.ico{width:30px;height:30px;margin-bottom:14px;fill:none;stroke:var(--ac);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.zona{display:grid;gap:32px;align-items:center;grid-template-columns:1fr}
+@media(min-width:800px){.zona{grid-template-columns:1fr 1.1fr}}
+.map{width:100%;height:auto;border:1px solid var(--line);background:var(--card)}
+.map .pt circle{fill:var(--ac)}.map text{font:400 11px var(--mono);fill:var(--tx);letter-spacing:.08em}
+.map .sea{font:italic 400 13px var(--serif);fill:var(--ac);opacity:.7}
+@media(min-width:900px){.tile.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}.tile.big img{position:absolute;inset:0}.tile.big .cap b{font-size:1.5rem}}
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s,border-color .3s,translate .3s}
+.js .rv.in{opacity:1;transform:none;transition:opacity .7s var(--d,0s),transform .7s var(--d,0s),border-color .3s,translate .3s}
+@media(prefers-reduced-motion:reduce){.hero::before,.rec,.map .ping,.tile.rise{animation:none}.js .rv{opacity:1;transform:none;transition:none}}
+
+/* Pulsanti e filtri: al passaggio del mouse cambiano colore */
+.btn,.chip{transition:background .25s,color .25s,border-color .25s}
+@media(hover:hover){
+ .btn:hover{filter:none;background:var(--tx);border-color:var(--tx);color:var(--bg)}
+ .btn.ghost:hover{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+ .chip:hover{background:rgba(109,179,242,.16);border-color:var(--ac);color:var(--tx)}
+ .chip[aria-pressed=true]:hover{background:var(--tx);border-color:var(--tx);color:var(--bg)}
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  text-align: center;
-  background-color: #1E1E1E;
-  color: #ffffff;
-  font-family: 'Inter', sans-serif;
-  overflow-x: hidden; /* Evita scivolamenti laterali */
+/* ===== Mappa vera (confini dei comuni) ===== */
+.map{background:var(--bg)}
+.map .land path{fill:var(--card);stroke:rgba(233,239,246,.16);stroke-width:.6}
+.map .hl{fill:rgba(109,179,242,.3);stroke:var(--ac);stroke-width:1;transition:fill .3s}
+.map .hl:hover{fill:rgba(109,179,242,.5)}
+.map .nb{font:400 8px var(--mono);fill:var(--tx);opacity:.42;letter-spacing:.04em}
+.map .pt text{font:500 11px var(--mono)}
+.map .sc path{fill:none;stroke:var(--tx);stroke-width:.8;opacity:.6}
+.map .sc text{font:400 9px var(--mono);fill:var(--tx);opacity:.6;letter-spacing:.04em}
+.map .ping{fill:var(--ac);opacity:.5;transform-box:fill-box;transform-origin:center;animation:ping 2.6s ease-out infinite}
+@keyframes ping{to{transform:scale(3.4);opacity:0}}
+@media(max-width:600px){.map .nb{display:none}}
+/* "Mostra altro": i nuovi lavori salgono uno dopo l'altro */
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.tile.rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+/* Card: una piccola linea scorre lungo il bordo inferiore al passaggio del mouse; i link si sottolineano */
+.card{position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--ac);transform:scaleX(0);transform-origin:100% 50%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card .links a{padding-bottom:2px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .3s,color .25s}
+@media(hover:hover){.card:hover::after{transform:scaleX(1);transform-origin:0 50%}.card .links a:hover{background-size:100% 1px}}
+
+/* ===== Ingrandimento: effetti su frecce, X e cambio lavoro ===== */
+.lb .x,.lb .nv{transition:background .25s,border-color .25s,color .25s,transform .3s,translate .25s,scale .15s}
+.lb .x:active,.lb .nv:active{scale:.88}
+@media(hover:hover){
+ .lb .x:hover{background:var(--ac);border-color:var(--ac);color:var(--on-ac);transform:rotate(90deg)}
+ .lb .nv:hover{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+ .lb .p:hover{translate:-4px 0}.lb .n:hover{translate:4px 0}
 }
+.lb.on{animation:lbfade .25s ease-out}
+@keyframes lbfade{from{opacity:0}}
+.to-in{animation:inzoom .4s cubic-bezier(.2,.7,.2,1)}
+.to-r{animation:inr .35s cubic-bezier(.2,.7,.2,1)}
+.to-l{animation:inl .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes inzoom{from{opacity:0;transform:scale(.94)}}
+@keyframes inr{from{opacity:0;transform:translateX(44px)}}
+@keyframes inl{from{opacity:0;transform:translateX(-44px)}}
+@media(prefers-reduced-motion:reduce){.lb.on,.to-in,.to-r,.to-l{animation:none}}
 
-#page-content {
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  z-index: 1;
-}
+/* ===== Mappa cliccabile, mirino che segue il mouse, richiesta guidata ===== */
+.where{margin:-8px 0 20px;color:var(--mut)}
+.lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hint{color:var(--mut);font-size:.9rem;margin-bottom:18px}
+.map [data-place]{cursor:pointer;outline:none}
+.map .pt:hover text,.map .pt:focus-visible text{fill:var(--ac)}
+.map .hl:focus-visible{fill:rgba(109,179,242,.5);stroke-width:2}
+.hero{cursor:crosshair}.hero .btn,.hero a{cursor:pointer}
+.focus{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s,scale .2s,color .2s;color:rgba(244,239,230,.9)}
+.focus.on{opacity:1}.focus.lock{scale:.8;color:var(--ac)}
+.focus i{position:absolute;width:14px;height:14px;border:0 solid currentColor}
+.focus i:nth-child(1){top:0;left:0;border-width:2px 0 0 2px}.focus i:nth-child(2){top:0;right:0;border-width:2px 2px 0 0}
+.focus i:nth-child(3){bottom:0;left:0;border-width:0 0 2px 2px}.focus i:nth-child(4){bottom:0;right:0;border-width:0 2px 2px 0}
+.focus::before,.focus::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;transform:translate(-50%,-50%)}
+.focus::before{width:12px;height:1px}.focus::after{width:1px;height:12px}
+.focus b{position:absolute;left:84px;top:50%;translate:0 -50%;white-space:nowrap;font:400 .7rem var(--mono);letter-spacing:.1em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.focus.flip b{left:auto;right:84px}
+.rq{display:grid;gap:16px;grid-template-columns:1fr;max-width:720px;margin:0 0 30px;color-scheme:dark}
+@media(min-width:700px){.rq{grid-template-columns:1fr 1fr}.rq .full{grid-column:1/-1}}
+.rq label{display:grid;gap:6px;font:400 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.rq input,.rq select,.rq textarea{width:100%;padding:12px 14px;font:400 1rem var(--sans);letter-spacing:0;text-transform:none;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:2px;transition:border-color .25s}
+.rq input:focus,.rq select:focus,.rq textarea:focus{outline:none;border-color:var(--ac)}
+.rq .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#rqMsg{color:var(--mut);font-size:.9rem}
 
-/* --- Titoli --- */
-h1, h2, h3 {
-  font-family: 'Poppins', sans-serif;
-  font-size: 2.2em;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
+/* ===== Striscia "Pubblicato su" che scorre ===== */
+.strip .wrap{flex-wrap:nowrap;gap:28px}
+.strip .lbl{flex:none}
+.marq{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.track{display:flex;width:max-content;animation:marq 38s linear infinite}
+.marq:hover .track,.marq:focus-within .track{animation-play-state:paused}
+.set{display:flex}
+.set a{white-space:nowrap;padding-right:44px;position:relative}
+.set a::after{content:"◆";position:absolute;right:16px;top:50%;translate:0 -50%;font:.5rem var(--sans);color:var(--ac)}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media(max-width:700px){.strip .wrap{flex-direction:column;align-items:flex-start;gap:8px}.marq{width:100%}}
+@media(prefers-reduced-motion:reduce){.track{animation:none;width:auto;flex-wrap:wrap}.set[aria-hidden=true]{display:none}.marq{-webkit-mask-image:none;mask-image:none}}
 
-/* --- Testo --- */
-p {
-  font-family: 'Inter', sans-serif;
-  font-size: 1.1em;
-  max-width: 650px;
-  line-height: 1.8;
-  padding: 0 20px;
-  font-weight: 300;
-}
+/* ===== Mappa ===== */
+.map .nb2{fill:var(--tx);opacity:.5}
+/* ===== Etichetta NEW ===== */
+.new{display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid var(--ac);border-radius:2px;color:var(--ac);font:500 .62rem var(--mono);letter-spacing:.12em;vertical-align:2px;animation:newp 2.2s ease-in-out infinite}
+@keyframes newp{50%{background:rgba(109,179,242,.22)}}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
 
-/* --- Immagine --- */
-.io-img { 
-  width: 150px; /* La foto profilo ora è specifica */
-  height: 150px;
-  object-fit: cover;
-  border-radius: 50%; 
-  margin: 20px 0;
-  border: 2px solid #4f8cff;
-}
+/* ===== Cambio lingua ===== */
+.lang{background:none;border:1px solid var(--line);color:var(--tx);padding:6px 10px;border-radius:2px;font:500 .75rem var(--mono);letter-spacing:.1em;cursor:pointer;transition:border-color .25s,color .25s,background .25s}
+@media(hover:hover){.lang:hover{border-color:var(--ac);color:var(--ac)}}
+@media(max-width:480px){.nav{gap:10px}.logo{font-size:1rem}.lang{padding:5px 8px}.btn.sm{padding:8px 12px}}
 
-/* --- Link generici --- */
-a {
-  text-decoration: none;
-  color: #4f8cff;
-  transition: 0.3s;
-}
+/* ===== Mappa: Molise tenue e scheda del luogo ===== */
+.map .land2{fill:rgba(233,239,246,.05)}
+.pinfo{margin-top:16px;padding:18px 20px;border:1px solid var(--line);background:var(--card)}
+.pinfo.pop{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+.pinfo h3{font-size:1.35rem;margin-bottom:6px}
+.pinfo .pl{font:400 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+.pinfo .links a{display:inline-block;margin-right:16px;font:500 .92rem var(--sans);color:var(--ac);padding-bottom:2px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .3s}
+.pinfo .btn{margin-top:6px}
+@media(hover:hover){.pinfo .links a:hover{background-size:100% 1px}}
+@media(prefers-reduced-motion:reduce){.pinfo.pop{animation:none}}
 
-a:hover {
-  transform: scale(1.05);
-  color: #3a6fd8;
-}
+/* ===== Interruttore lingua IT | EN con cursore che scorre ===== */
+.lang{position:relative;display:inline-flex;align-items:center;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:500 .72rem var(--mono);letter-spacing:.1em;color:var(--mut);isolation:isolate}
+.lang::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--ac);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.lang[data-l=en]::before{transform:translateX(100%)}
+.lang span{padding:5px 11px;transition:color .3s}
+.lang[data-l=it] .it,.lang[data-l=en] .en{color:var(--on-ac)}
+@media(hover:hover){.lang:hover{border-color:var(--ac);color:var(--mut)}}
+.lang:active{scale:.95}
+@media(max-width:480px){.lang span{padding:4px 8px}}
+/* Effetto al cambio lingua: schermata che si dissolve con il nome della lingua */
+.langfx{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .28s}
+.langfx.on{opacity:1;pointer-events:auto}
+.langfx span{padding:0 20px;text-align:center;text-wrap:balance;font:italic 500 clamp(2rem,7vw,4.6rem) var(--serif);color:var(--ac);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .35s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.langfx.on span{opacity:1;transform:none}
 
-/* --- Link nei paragrafi --- */
-p a {
-  color: #fff;
-}
-p a:hover {
-  color: #ccc;
-  text-decoration: underline;
-}
-
-.bold {
-  font-weight: 600;
-}
-
-/* Stile base del cerchio dietro l'icona */
-.icon-wrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.2rem;
-  margin-bottom: 20px;
-  transition: transform 0.3s ease;
-}
-
-/* Colore Blu per "Chi Sono" */
-.block-who .icon-wrapper {
-  background: rgba(79, 140, 255, 0.1);
-  color: #4f8cff;
-  border: 1px solid rgba(79, 140, 255, 0.3);
-}
-
-/* Colore Arancio/Giallo per "Foto" (richiama il sole/tramonto) */
-.block-photo .icon-wrapper {
-  background: rgba(255, 159, 67, 0.1);
-  color: #ff9f43;
-  border: 1px solid rgba(255, 159, 67, 0.3);
-}
-
-/* Colore Rosso/Fucsia per "Progetti" (richiama la spinta del razzo) */
-.block-projects .icon-wrapper {
-  background: rgba(255, 107, 107, 0.1);
-  color: #ff6b6b;
-  border: 1px solid rgba(255, 107, 107, 0.3);
-}
-
-/* Effetto al passaggio del mouse: l'icona si illumina */
-.nav-block:hover .icon-wrapper {
-  transform: scale(1.1);
-}
-
-.block-who:hover { border-color: #4f8cff; }
-.block-photo:hover { border-color: #ff9f43; }
-.block-projects:hover { border-color: #ff6b6b; }
-
-/* --- Menu Home --- */
-.menuToggle {
-  display: none;
-}
-
-.menu {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  width: 50px;
-  height: 50px;
-  z-index: 1100;
-  background-color: rgba(30, 30, 30, 0.8); 
-  border: 1px solid rgba(79, 140, 255, 0.3); 
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: center; 
-  align-items: center;
-  gap: 5px; 
-  z-index: 2100;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); 
-  backdrop-filter: blur(5px); 
-  transition: transform 0.5s ease;
-  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
-}
-
-/* Modifica alle lineette interne per adattarle al nuovo contenitore */
-.hamburger {
-  display: block;
-  width: 25px; 
-  height: 3px;
-  background-color: #4f8cff;
-  border-radius: 2px;
-  transition: transform 0.3s ease, background-color 0.3s ease;
-}
-
-.menu:hover {
-  background-color: rgba(79, 140, 255, 0.1); 
-  border-color: #4f8cff;
-}
-
-.menu:hover .hamburger {
-  transform: scale(1.1); 
-}
-
-/* Trasforma l'icona hamburger in una X quando il menu è aperto */
-#menuToggle:checked ~ .menu .hamburger:nth-child(1) {
-  transform: translateY(8px) rotate(45deg);
-}
-
-#menuToggle:checked ~ .menu .hamburger:nth-child(2) {
-  opacity: 0;
-}
-
-#menuToggle:checked ~ .menu .hamburger:nth-child(3) {
-  transform: translateY(-8px) rotate(-45deg);
-}
-
-/* 1. Sposta il contenuto a sinistra di 300px (pari alla larghezza del menu) */
-#menuToggle:checked ~ #page-content {
-  transform: translateX(-100px);
-}
-
-/* 2. Fai entrare il menu */
-#menuToggle:checked ~ .options {
-  transform: translateX(0);
-}
-
-.menu-links {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 25px;
-  margin-top: auto;
-}
-
-/* Contenitore generale dei contatti nel menu */
-.menu-contacts {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px; /* Spazio tra Email, LinkedIn, ecc. */
-  margin-top: auto;
-  padding-bottom: 40px;
-  width: 100%;
-}
-
-/* La scritta "CONTATTI" in blu */
-.contacts-title {
-  font-family: 'Poppins', sans-serif;
-  font-family: 'Poppins', sans-serif !important;
-  color: #4f8cff;
-  font-size: 0.75rem; 
-  text-transform: uppercase;
-  letter-spacing: 2.5px;
-  margin-bottom: 8px;
-  opacity: 0.9;
-}
-
-/* I nomi delle applicazioni (Email, LinkedIn, ecc.) */
-.menu-contacts a {
-  font-family: 'Poppins', sans-serif;
-  font-family: 'Poppins', sans-serif !important;
-  font-size: 0.9rem !important; /* Dimensione ridotta */
-  color: rgba(255, 255, 255, 0.6) !important; /* Colore più discreto */
-  text-decoration: none;
-  transition: all 0.3s ease;
-  font-weight: 300;
-  font-weight: 400;
-}
-
-.menu-contacts a:hover {
-  color: #4f8cff !important; /* Diventa blu quando ci passi sopra */
-  transform: translateY(-2px); /* Leggerissimo movimento verso l'alto */
-}
-
-/* --- Opzioni menu --- */
-.options {
-  position: fixed;  
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 300px;
-  height: 100vh;
-  background-color: rgba(17, 17, 17, 0.65);
-  border-left: 1px solid rgba(79, 140, 255, 0.2); 
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  z-index: 2000;
-  display: flex;
-  flex-direction: column; 
-  justify-content: space-between;
-  gap: 20px;
-  transform: translateX(100%);
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* Animazione di entrata più fluida */ 
-  overflow-y: auto; /* Permette lo scorrimento verticale se il contenuto supera l'altezza */
-}
-
-.options a {
-  color: #fff;
-  font-size: 1.3em;
-  text-decoration: none;
-  font-weight: 500;
-  transition: 0.3s;
-}
-
-.options a i.menu-icon {
-  margin-right: 12px;
-  width: 18px;
-  text-align: center;
-  font-size: 0.85em;
-  opacity: 0.85;
-}
-
-.options a:hover {
-  background-color: transparent;
-  color: #4f8cff;
-  transform: translateX(-10px); /* Effetto hover che sposta il testo a sinistra */
-}
-
-/* --- Pagina attiva --- */
-.options a.active {
-  background-color: transparent;
-  color: #4f8cff;
-  font-weight: 700;
-}
-
-
-/* --- Footer --- */
-footer {
-  width: 100%;
-  margin-left: 0;
-  margin-right: 0;
-  margin-top: auto;
-  padding: 10px 0; 
-  background-color: #111;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-
-  box-sizing: border-box; 
-  position: relative;
-}
-
-.footer-title {
-  font-size: 1.0em;
-  margin: 0;
-  color: #fff;
-  letter-spacing: 1px;
-}
-
-footer .contatti {
-  display: flex;
-  gap: 25px; /* Spazio equilibrato tra i tre link */
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap; /* Fondamentale per il cellulare */
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.contact-item {
-  display: flex;
-  align-items: center;
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.contact-item:hover {
-  transform: scale(1.15);
-}
-
-footer .contact-item a {
-  font-family: 'Poppins', sans-serif;
-  font-family: 'Poppins', sans-serif !important;
-  color: #4f8cff;
-  font-weight: 500;
-}
-
-.footer-social-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255,255,255,0.7);
-  font-size: 0.9rem;
-  padding: 5px 10px;
-  transition: 0.3s;
-}
-
-.footer-social-link i {
-  color: #4f8cff;
-}
-
-.footer-social-link:hover {
-  color: #fff;
-  transform: translateY(-2px);
-}
-
-/* Colori personalizzati all'hover */
-.contact-item:nth-child(1):hover a { color: #ff4f4f; } /* Mail -> Rosso */
-.contact-item:nth-child(2):hover a { color: #0077b5; } /* LinkedIn -> Blu LinkedIn */
-.contact-item:nth-child(3):hover a { color: #e1306c; } /* Instagram -> Rosa/Viola */
-
-@media(max-width:768px){
-  .menu-panel {
-    width: 100%; /* occupa tutto lo schermo su mobile */
-  }
-}
-
-.copyright {
-  margin-top: auto; 
-  padding: 20px 30px; 
-  color: rgba(255, 255, 255, 0.3); 
-  font-size: 0.85em;
-  letter-spacing: 1px;
-}
-
-/* --- STILE SPECIFICO PER I BLOCCHI DELLA HOME --- */
-.home-header {
-  padding: 100px 20px 50px;
-  text-align: center;
-}
-
-.subtitle {
-  display: block;
-  box-sizing: border-box; /* il padding dei <p> non fa più sforare la larghezza */
-  max-width: 650px;
-  margin: 0 auto;
-  text-align: center;
-  text-wrap: balance; /* righe bilanciate, niente parola sola in fondo */
-}
-
-@media (max-width: 600px) {
-  .home-header { padding: 60px 15px 30px; }
-  .home-header h1 { font-size: 1.8rem; }
-  .subtitle { font-size: 1rem; width: 100%; }
-}
-
-.home-header h1 span {
-  color: #4f8cff;
-}
-
-.home-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 colonne su PC */
-  gap: 25px;
-  max-width: 1100px;
-  margin: 0 auto 100px; /* Spazio sotto prima del footer */
-  padding: 0 30px;
-}
-
-.nav-block {
-  background-color: #252525;
-  padding: 45px 25px;
-  border-radius: 25px;
-  text-decoration: none;
-  border: 1px solid rgba(79, 140, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.nav-block:hover {
-  transform: translateY(-12px);
-  background-color: #2a2a2a;
-  border-color: #4f8cff;
-  box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-}
-
-.nav-block .icon { font-size: 3.2rem; margin-bottom: 15px; }
-.nav-block h2 { font-size: 1.6rem; color: #fff; margin: 10px 0; }
-.nav-block p { color: rgba(255,255,255,0.5); font-size: 0.95rem; margin: 0; line-height: 1.4; }
-
-/* Adattamento per tablet e cellulari */
-@media (max-width: 992px) { .home-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 600px) { .home-grid { grid-template-columns: 1fr; } }
-
-/* --- MENU FULL SCREEN SU MOBILE --- */
-@media (max-width: 768px) {
-  .options {
-    width: 100% !important; /* Copre tutta la larghezza */
-    border-left: none !important; /* Rimuoviamo il bordo sinistro perché non c'è più stacco */
-    
-    /* Su mobile usiamo flex-start: se il contenuto è tanto, inizia dall'alto e abilita lo scroll */
-    justify-content: flex-start !important; 
-    align-items: center !important;
-    gap: 40px !important; /* Aumentiamo leggermente il gap per più spazio e potenziale overflow */
-    padding: 80px 0 40px; /* Riduciamo il padding verticale per massimizzare lo spazio per il contenuto */
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch; /* Rende lo scroll fluido su dispositivi iOS */
-    overscroll-behavior: contain; /* Impedisce alla pagina sotto di scorrere quando muovi il menu */
-  }
-
-  /* Rimuoviamo i margini automatici che su mobile "spingono" i contatti troppo in basso
-     impedendo il corretto scorrimento della lista */
-  .options .menu-links, 
-  .options .menu-contacts {
-    margin-top: 0 !important;
-  }
-
-  /* Fondamentale: impedisce ai link e ai contatti di rimpicciolirsi per "forzare" la vista */
-  .options a, .menu-contacts {
-    flex-shrink: 0 !important; /* Assicuriamo che non si rimpiccioliscano */
-  }
-
-  /* La tua linea blu? Mettiamola in fondo o in alto come dettaglio di classe */
-  .options::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px; /* Una lama blu orizzontale in alto */
-    background-color: #4f8cff;
-    box-shadow: 0 2px 15px rgba(79, 140, 255, 0.4);
-  }
-
-  /* Rimpiccioliamo leggermente i link perché a tutto schermo sembrano enormi */
-  .options a {
-    font-size: 1.8rem !important; 
-  }
-
-  /* Quando il menu è aperto, impediamo al contenuto sotto di muoversi troppo */
-  #menuToggle:checked ~ #page-content {
-    transform: translateX(0) !important; /* Non spostiamo la pagina di lato, tanto il menu la copre tutta */
-    filter: blur(5px); /* Effetto sfocato sulla pagina che sta "sotto" */
-  }
-}
+/* Cambio lingua: nome e cognome, e sotto il nome della lingua */
+.langfx{align-content:center;gap:14px}
+.langfx small{font:400 clamp(.8rem,2.6vw,1.05rem) var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--tx);opacity:0;transform:translateY(10px);transition:opacity .35s .12s,transform .5s .12s cubic-bezier(.2,.7,.2,1)}
+.langfx.on small{opacity:.85;transform:none}

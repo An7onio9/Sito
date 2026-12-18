@@ -1,153 +1,476 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Antonio Costantino | Home</title>
-  <meta name="description" content="Antonio Costantino, pilota UAS certificato e assicurato. Foto e riprese aeree con drone, sviluppo web e software.">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
-  <link rel="icon" href="png/ico/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="png/ico/favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" href="png/ico/apple-touch-icon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antonio Costantino | Foto e riprese aeree con drone</title>
+<meta name="description" content="Foto e riprese aeree con drone in Abruzzo. Pilota UAS certificato (Open A1-A3) e assicurato. Sviluppo web e software.">
+<meta name="theme-color" content="#0c1520">
+<link rel="canonical" href="https://sito-pi-lilac.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Antonio Costantino">
+<meta property="og:url" content="https://sito-pi-lilac.vercel.app/">
+<meta property="og:title" content="Antonio Costantino | Foto e riprese aeree con drone">
+<meta property="og:description" content="Foto e riprese aeree con drone in Abruzzo. Pilota UAS certificato (Open A1-A3) e assicurato. Sviluppo web e software.">
+<meta property="og:image" content="https://sito-pi-lilac.vercel.app/png/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Antonio Costantino, foto e riprese aeree con drone">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Antonio Costantino | Foto e riprese aeree con drone">
+<meta name="twitter:description" content="Foto e riprese aeree con drone in Abruzzo. Pilota UAS certificato (Open A1-A3) e assicurato. Sviluppo web e software.">
+<meta name="twitter:image" content="https://sito-pi-lilac.vercel.app/png/og.jpg">
+<link rel="icon" href="png/ico/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="png/ico/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="png/ico/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Person",
+   "@id": "https://sito-pi-lilac.vercel.app/#persona",
+   "name": "Antonio Costantino",
+   "url": "https://sito-pi-lilac.vercel.app/",
+   "image": "https://sito-pi-lilac.vercel.app/png/og.jpg",
+   "jobTitle": "Pilota UAS e sviluppatore web",
+   "description": "Studente di Informatica e pilota di droni certificato (categoria Open A1-A3).",
+   "email": "mailto:acostantino2005@gmail.com",
+   "sameAs": [
+    "https://www.instagram.com/antonio_costantino05/",
+    "https://www.linkedin.com/in/antonio-costantino-6b9562305/"
+   ]
+  },
+  {
+   "@type": "ProfessionalService",
+   "@id": "https://sito-pi-lilac.vercel.app/#servizio",
+   "name": "Antonio Costantino - Foto e riprese aeree con drone",
+   "url": "https://sito-pi-lilac.vercel.app/",
+   "image": "https://sito-pi-lilac.vercel.app/png/og.jpg",
+   "description": "Foto e riprese aeree con drone in Abruzzo. Pilota UAS certificato (Open A1-A3) e assicurato. Sviluppo web e software.",
+   "email": "acostantino2005@gmail.com",
+   "founder": {
+    "@id": "https://sito-pi-lilac.vercel.app/#persona"
+   },
+   "areaServed": {
+    "@type": "AdministrativeArea",
+    "name": "Abruzzo"
+   },
+   "knowsLanguage": "it",
+   "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Servizi",
+    "itemListElement": [
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Foto aeree",
+       "description": "Scatti dall'alto di borghi, strutture, paesaggi e aree produttive."
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Video e montaggio",
+       "description": "Riprese con drone, montaggio e consegna rapida."
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Riprese per eventi",
+       "description": "Riprese pianificate nei dettagli, anche su più giornate."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://sito-pi-lilac.vercel.app/#sito",
+   "url": "https://sito-pi-lilac.vercel.app/",
+   "name": "Antonio Costantino",
+   "inLanguage": "it",
+   "publisher": {
+    "@id": "https://sito-pi-lilac.vercel.app/#persona"
+   }
+  }
+ ]
+}
+</script>
 </head>
+<body>
+<div class="progress" id="pg" aria-hidden="true"></div>
+<div class="langfx" id="langfx" aria-hidden="true"><span>Antonio Costantino</span><small id="langname"></small></div>
 
-<body class="home-page">
-  <!-- Menu -->
-  <input type="checkbox" id="menuToggle" class="menuToggle">
-  <label for="menuToggle" class="menu">
-    <span class="hamburger"></span>
-    <span class="hamburger"></span>
-    <span class="hamburger"></span>
-  </label>
-
-  <nav class="options">
-    <div class="menu-links"></div>
-    <a href="index.html" class="active"><i class="fas fa-house menu-icon"></i>Home</a>
-    <a href="chi sono.html"><i class="fas fa-user menu-icon"></i>Chi sono</a>
-    <a href="foto.html"><i class="fas fa-camera menu-icon"></i>Foto</a>
-    <a href="progetti.html"><i class="fas fa-rocket menu-icon"></i>Progetti</a>
-
-    <div class="menu-contacts">
-      <span class="contacts-title">Contatti</span>
-      <a href="mailto:acostantino2005@gmail.com" target="_blank" class="social-item">
-        <div class="icon-box"><i class="far fa-envelope"></i> Email</div>
-      </a>
-      <a href="https://www.linkedin.com/in/antonio-costantino-6b9562305/" target="_blank" class="social-item">
-        <div class="icon-box"><i class="fab fa-linkedin-in"></i> LinkedIn</div>
-      </a>
-      <a href="https://www.instagram.com/antonio_costantino05/" target="_blank" class="social-item">
-        <div class="icon-box"><i class="fab fa-instagram"></i> Instagram</div>
-      </a>
-    </div>
+<header>
+ <div class="wrap nav">
+  <a class="logo" href="#top">Antonio <span>Costantino</span></a>
+  <nav aria-label="Principale">
+   <ul id="menu">
+    <li><a href="#lavori">Lavori</a></li>
+    <li><a href="#servizi">Servizi</a></li>
+    <li><a href="#collaborazioni">Collaborazioni</a></li>
+    <li><a href="#chi-sono">Chi sono</a></li>
+   </ul>
   </nav>
+  <button class="lang" id="lang" type="button" aria-label="Cambia lingua" data-l="it"><span class="it">IT</span><span class="en">EN</span></button>
+  <a class="btn sm" href="#contatti">Contattami</a>
+  <button class="burger" id="burger" aria-label="Apri il menu" aria-expanded="false">☰</button>
+ </div>
+</header>
 
-  <div id="page-content">
-    
-    <header class="home-header">
-      <h1>Antonio <span>Costantino</span></h1>
-      <p class="subtitle">Foto e riprese aeree con drone.<br>Sviluppo web e software.</p>
-    </header>
-
-<section class="home-grid">
-  <a href="chi sono.html" class="nav-block block-who">
-    <div class="icon-wrapper"><i class="fas fa-user"></i></div>
-    <h2>Chi Sono</h2>
-    <p>Scopri il mio percorso.</p>
-  </a>
-
-  <a href="foto.html" class="nav-block block-photo">
-    <div class="icon-wrapper"><i class="fas fa-camera"></i></div>
-    <h2>Foto</h2>
-    <p>I miei scatti e riprese migliori.</p>
-  </a>
-
-  <a href="progetti.html" class="nav-block block-projects">
-    <div class="icon-wrapper"><i class="fas fa-rocket"></i></div>
-    <h2>Progetti</h2>
-    <p>Innovazione e tecnologia.</p>
-  </a>
-
+<main id="top">
+<section class="hero" id="inizio">
+ <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="rec">● REC</b><b class="cam">DJI MINI 3 PRO</b></div>
+ <div class="focus" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="fc">42.018° N · 14.545° E</b></div>
+ <div class="wrap">
+  <p class="eyebrow">Gissi · Abruzzo — 42.018° N, 14.545° E</p>
+  <h1>Foto e riprese aeree <em>con drone</em></h1>
+  <p>Per raccontare il territorio dall'alto: borghi, eventi e luoghi di lavoro in Abruzzo.</p>
+  <a class="btn" href="#lavori">Guarda i lavori</a>
+  <div class="badges">
+   <span class="badge"><b>✓</b> Pilota UAS certificato · Open A1-A3</span>
+   <span class="badge"><b>✓</b> Assicurato</span>
+  </div>
+ </div>
 </section>
 
-<footer>
-      <h3 class="footer-title">Contatti</h3>
-      <div class="contatti">
-        
-        <span class="contact-item">
-          <a href="mailto:acostantino2005@gmail.com" target="_blank" class="social-item">
-            <div class="icon-box"><i class="far fa-envelope"></i> Email</div>
-          </a>
-        </span>
-        
-        <span class="contact-item">
-          <a href="https://www.linkedin.com/in/antonio-costantino-6b9562305/" target="_blank" class="social-item">
-            <div class="icon-box"><i class="fab fa-linkedin-in"></i> LinkedIn</div>
-          </a>
-        </span>
-        
-        <span class="contact-item">
-          <a href="https://www.instagram.com/antonio_costantino05/" target="_blank" class="social-item">
-            <div class="icon-box"><i class="fab fa-instagram"></i> Instagram</div>
-          </a>
-        </span>
+<div class="strip"><div class="wrap"><span class="lbl">Pubblicato su · Realizzato per</span>
+ <div class="marq"><div class="track"><div class="set"><a href="#collaborazioni">VastoWeb</a><a href="#collaborazioni">CMW - Wiking Group</a><a href="#collaborazioni">La Cantera</a><a href="#collaborazioni">Evento Santalù</a><a href="#collaborazioni">Fiera imprese simulate</a></div><div class="set" aria-hidden="true"><a href="#collaborazioni" tabindex="-1">VastoWeb</a><a href="#collaborazioni" tabindex="-1">CMW - Wiking Group</a><a href="#collaborazioni" tabindex="-1">La Cantera</a><a href="#collaborazioni" tabindex="-1">Evento Santalù</a><a href="#collaborazioni" tabindex="-1">Fiera imprese simulate</a></div></div></div></div></div>
 
-      </div>
-      <div class="copyright">&copy; 2026 | Antonio Costantino</div>
-    </footer>
+<section id="lavori">
+ <div class="wrap">
+  <h2>Lavori</h2>
+  <p class="lead">Una selezione di foto e video realizzati con un DJI Mini 3 Pro.</p>
+  <div class="filters" id="filters">
+   <button class="chip" data-f="all" aria-pressed="true">Tutti</button>
+   <button class="chip" data-f="foto" aria-pressed="false">Foto</button>
+   <button class="chip" data-f="video" aria-pressed="false">Video</button>
+   <button class="chip" data-f="borghi" aria-pressed="false">Borghi e territorio</button>
+   <button class="chip" data-f="eventi" aria-pressed="false">Eventi</button>
   </div>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      document.body.classList.add('loaded');
-      initMenu();
-      initScrollFade();
-    });
+  <p class="where" id="where" hidden><span id="wt"></span> · <button class="lnk" id="wall" type="button">Mostra tutti</button></p>
+  <div class="grid" id="grid"></div>
+  <div class="more-wrap"><button class="btn ghost" id="more">Mostra altro</button></div>
+ </div>
+</section>
 
-    // --- MENU: chiusura al click fuori e con tasto Esc ---
-    function initMenu() {
-      const menuToggle = document.getElementById('menuToggle');
-      const menuButton = document.querySelector('.menu');
-      const optionsMenu = document.querySelector('.options');
+<section id="servizi" class="alt">
+ <div class="wrap">
+  <h2>Cosa posso fare per te</h2>
+  <p class="lead">Lavoro soprattutto nel Vastese e in Abruzzo.</p>
+  <div class="cards">
+   <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><h3>Foto aeree</h3><p>Scatti dall'alto di borghi, strutture, paesaggi e aree produttive, consegnati in alta risoluzione.</p></div>
+   <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="1"/><path d="M16 10l5-3v10l-5-3z"/></svg><h3>Video e montaggio</h3><p>Riprese con drone, montaggio e consegna rapida: un video per una fiera è stato realizzato in 72 ore.</p></div>
+   <div class="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><h3>Eventi</h3><p>Riprese pianificate nei dettagli, anche su più giornate, come per l'evento Santalù.</p></div>
+  </div>
+  <p class="steps">Come funziona: mi scrivi cosa ti serve, ricevi un preventivo, concordiamo sopralluogo e consegna.</p>
+ </div>
+</section>
 
-      if (!menuToggle || !menuButton || !optionsMenu) return;
+<section id="zona">
+ <div class="wrap zona">
+  <div><h2>Dove lavoro</h2>
+   <p class="lead">Lavoro soprattutto nel Vastese e in Abruzzo. Hai un luogo diverso in mente? Scrivimi.</p>
+   <p class="hint">Clicca su un luogo della mappa per vedere gli articoli e i lavori.</p>
+   <a class="btn ghost" href="#contatti" id="zonaBtn">Scrivimi la zona</a></div>
+  <div class="mapbox">
+   <svg id="mapAbr" class="map" viewBox="0 0 540 403" role="img" aria-label="Mappa dell'Abruzzo con L'Aquila, Gissi, Scerni, San Salvo e il Porto di Vasto">
+   <rect width="540" height="403" fill="var(--bg)"/>
+   <path class="land2" d="M270.2 488.0L269.8 493.8L271.7 500.1L265.2 495.7L254.8 498.0L250.9 490.1L244.6 485.4L246.4 482.6L246.2 478.5L239.0 475.0L242.7 468.5L237.8 464.6L243.2 458.3L251.2 455.0L245.7 449.8L249.5 448.6L250.8 444.2L244.2 438.0L246.9 432.0L247.2 427.0L243.6 421.6L241.4 411.3L230.0 400.5L233.6 398.0L240.3 398.2L249.0 402.4L252.2 395.9L257.5 396.0L257.4 390.2L261.5 384.2L267.5 384.0L270.6 394.1L274.6 387.9L272.7 384.8L274.0 381.6L283.4 380.7L286.4 374.8L288.1 380.3L291.9 380.2L293.6 374.2L286.4 370.6L284.7 361.1L280.4 354.5L285.1 349.5L292.7 349.3L292.5 347.4L297.9 344.5L299.8 338.8L304.3 336.4L312.7 327.3L319.0 332.7L323.6 331.7L328.3 342.8L332.1 343.4L333.5 340.7L332.8 338.8L336.5 337.1L337.1 341.7L341.6 340.4L350.5 349.8L352.6 349.9L358.0 371.1L355.6 375.5L363.1 376.8L374.0 367.3L374.2 363.3L378.8 358.4L383.3 357.5L390.6 346.6L394.6 334.0L406.7 325.1L407.9 315.0L422.2 296.3L435.1 287.6L435.7 285.8L430.8 282.7L434.9 274.2L462.6 289.6L490.1 295.3L491.0 296.5L488.7 295.6L489.8 300.1L508.4 316.5L522.5 321.1L521.1 329.3L523.3 337.3L520.6 339.1L517.9 345.6L514.8 347.1L513.6 351.1L517.4 358.7L517.5 363.8L516.9 367.1L513.9 369.3L513.0 375.0L517.4 380.4L514.1 380.3L513.8 382.4L518.4 389.7L528.4 393.4L517.5 398.6L514.8 401.3L513.9 405.8L510.9 402.5L509.9 404.8L510.9 405.8L501.2 410.6L499.9 417.4L495.2 418.2L495.2 422.1L490.9 422.2L486.1 417.1L480.1 415.2L478.0 415.6L472.8 423.1L475.8 426.3L476.5 432.3L473.2 448.6L473.5 453.5L480.7 456.3L490.8 467.1L486.4 469.3L484.6 472.8L475.9 477.1L462.8 479.9L456.3 486.7L453.1 487.4L436.4 478.4L433.0 481.8L431.4 489.9L427.3 492.9L419.6 495.4L415.5 492.1L407.3 493.5L406.2 497.7L401.7 497.6L391.9 507.6L382.9 498.3L379.2 502.4L367.9 501.4L363.9 498.7L361.1 489.4L355.7 486.5L349.7 486.2L345.3 482.0L342.5 483.4L324.4 478.0L313.9 471.8L315.9 470.4L312.7 467.1L305.4 467.7L303.3 463.5L286.6 462.9L284.8 469.6L273.7 460.5L271.8 466.3L264.6 474.0L265.7 475.9L263.6 480.1Z"/>
+   <g class="land"><path d="M115.0 361.4L110.5 356.0L99.6 351.1L96.9 352.2L94.9 357.6L92.0 356.6L89.7 352.6L89.8 342.6L87.8 340.6L93.6 330.2L89.1 322.3L84.5 323.1L75.4 312.9L70.2 314.0L64.9 308.4L59.1 306.7L55.4 302.8L48.7 301.9L25.7 288.8L23.6 290.1L24.7 294.8L13.3 292.0L11.4 285.7L6.5 280.9L4.6 273.0L7.8 262.4L7.5 257.1L9.5 258.6L14.0 256.8L21.0 249.8L22.9 244.3L21.3 238.6L29.3 239.0L41.5 247.6L44.8 244.9L47.8 245.3L58.0 254.7L60.8 255.3L65.9 251.9L74.6 251.7L77.6 246.6L80.3 246.3L78.9 244.2L80.0 243.3L86.7 242.1L83.7 239.0L92.9 237.8L83.5 231.8L81.1 228.6L82.8 226.2L82.0 223.9L69.1 219.1L66.0 213.1L59.3 208.5L56.0 202.5L55.4 191.9L46.8 187.6L37.5 179.4L47.5 168.8L46.2 165.1L37.9 160.5L28.4 150.7L34.2 144.5L37.7 144.6L43.6 139.0L41.9 137.1L43.5 128.0L40.8 127.0L38.1 118.9L42.4 117.2L42.6 109.9L47.0 106.4L46.8 103.3L60.1 108.2L61.9 105.4L68.3 104.7L71.7 109.2L78.6 106.2L93.3 105.4L96.3 102.0L98.8 108.3L100.1 119.3L104.1 125.9L116.3 137.8L128.5 141.3L128.4 148.7L134.9 149.4L138.3 145.9L162.6 152.6L176.7 151.1L185.6 155.8L189.8 160.6L192.3 167.3L197.7 172.2L198.7 175.7L195.3 176.5L196.9 185.6L201.5 192.9L202.5 200.4L206.4 204.5L205.9 212.7L203.6 215.9L200.6 213.7L195.4 219.0L197.4 222.7L196.4 230.6L198.2 232.4L195.1 236.0L195.4 241.8L192.9 246.5L206.7 250.2L210.0 244.7L219.7 242.7L222.8 250.1L235.2 256.2L245.9 273.2L251.9 270.0L266.7 269.6L268.9 272.7L269.9 281.5L266.6 283.9L264.0 294.4L264.3 296.8L266.4 298.2L268.4 315.3L264.4 317.4L270.4 332.6L278.3 334.7L289.2 329.3L300.6 338.0L297.9 344.5L292.5 347.4L292.7 349.3L285.1 349.5L280.4 354.5L284.7 361.1L286.4 370.6L293.6 374.2L291.9 380.2L288.1 380.3L286.4 374.8L283.4 380.7L274.0 381.6L272.7 384.8L274.6 387.9L270.6 394.1L267.5 384.0L261.5 384.2L257.4 390.2L257.5 396.0L252.2 395.9L249.0 402.4L240.3 398.2L233.6 398.0L229.9 400.4L224.7 390.6L221.1 390.5L218.0 384.9L214.9 387.0L209.4 386.2L201.3 383.0L198.5 378.6L193.1 382.3L187.5 380.4L183.2 376.3L183.1 372.5L178.7 367.8L178.3 363.9L175.3 364.3L172.5 367.6L164.8 361.1L158.6 359.9L155.9 362.3L157.1 366.1L154.3 369.2L143.3 374.6L139.8 378.6L127.2 372.4L127.5 370.2L123.5 363.0Z"/><path d="M160.7 151.9L138.3 145.9L134.9 149.4L128.6 148.8L128.5 141.3L116.3 137.8L110.5 133.3L100.1 119.6L98.8 108.3L95.6 101.3L96.5 92.0L99.1 89.8L99.8 85.0L90.1 82.1L85.3 76.5L85.8 71.9L87.7 67.5L95.3 70.3L104.5 64.0L106.8 66.4L107.1 60.3L109.4 55.6L120.6 54.0L123.2 49.4L123.3 41.4L129.5 34.4L130.7 27.5L140.5 32.8L152.6 27.6L155.3 32.0L162.2 30.7L170.9 25.6L173.8 18.7L172.7 16.7L176.5 15.0L189.1 13.4L200.3 7.0L215.2 2.7L225.1 2.5L230.4 30.1L242.7 61.6L263.2 99.2L280.2 122.1L276.1 123.2L268.6 121.3L265.2 117.8L260.7 117.5L258.5 122.0L242.0 118.3L237.9 121.3L233.6 120.8L232.7 122.5L234.2 130.4L226.6 127.3L223.3 130.1L218.3 128.2L215.4 130.8L216.1 135.7L210.2 136.2L204.8 132.9L198.2 134.5L197.0 140.8L188.7 152.7L187.1 158.6L183.6 154.4L176.7 151.1Z"/><path d="M197.8 233.9L196.3 228.4L197.4 222.7L195.4 219.0L200.6 213.7L203.6 215.9L205.9 212.7L206.4 204.5L202.5 200.4L201.5 192.9L196.9 185.6L195.3 176.5L198.7 175.7L197.7 172.2L193.1 168.3L189.8 160.6L187.1 158.6L188.7 152.7L197.0 140.8L198.2 134.5L204.8 132.9L210.2 136.2L216.0 135.7L215.4 130.8L218.3 128.2L223.3 130.1L226.6 127.3L234.2 130.4L232.7 122.5L233.6 120.8L237.9 121.3L242.0 118.3L258.5 122.0L260.7 117.5L265.2 117.8L268.6 121.3L276.1 123.2L280.2 122.1L306.6 150.4L304.1 153.0L304.5 156.2L300.4 160.1L298.5 158.8L298.9 156.1L295.4 156.8L291.4 154.0L289.5 156.2L286.4 153.1L284.6 154.6L285.7 156.6L282.8 159.7L283.0 167.1L276.9 169.7L275.7 175.6L273.2 177.7L275.6 180.9L273.7 186.7L267.3 186.8L262.9 190.0L267.7 197.2L271.7 199.7L265.3 205.4L272.2 206.7L272.5 210.5L270.3 212.3L271.0 216.6L277.0 223.3L274.2 223.2L271.7 227.5L267.4 229.8L270.5 235.1L268.0 237.5L276.0 244.9L271.3 250.2L272.5 262.0L270.5 264.7L266.5 264.8L265.3 268.7L251.9 270.0L245.9 273.2L235.2 256.2L222.8 250.1L219.7 242.7L210.0 244.7L206.7 250.2L192.9 246.5L195.4 241.8L195.1 236.0Z"/><path d="M300.3 337.9L289.2 329.3L278.3 334.7L270.4 332.6L264.4 317.4L268.2 315.5L268.4 313.2L266.4 298.2L264.3 296.8L264.4 291.4L266.6 283.9L269.9 281.5L268.9 272.7L264.8 267.6L266.5 264.8L270.5 264.7L272.5 262.0L271.3 250.2L276.0 244.9L268.0 237.5L270.5 235.1L267.3 230.2L271.7 227.5L274.2 223.2L277.0 223.3L271.0 216.6L270.3 212.3L272.5 210.5L272.2 206.7L265.3 205.4L271.7 199.7L267.7 197.2L262.9 190.0L267.3 186.8L273.7 186.7L275.6 180.9L273.2 177.7L275.7 175.6L276.9 169.7L283.0 167.1L282.8 159.7L285.7 156.6L284.6 154.6L286.4 153.1L289.5 156.2L291.4 154.0L295.4 156.8L299.1 156.1L298.5 158.8L300.4 160.1L304.5 156.2L304.1 153.0L306.6 150.4L347.3 179.9L348.0 181.3L345.1 179.4L344.7 182.4L348.6 189.7L366.5 207.0L369.0 214.3L396.2 231.6L414.5 239.4L418.7 238.9L421.0 254.4L420.1 262.7L426.3 269.4L434.9 274.2L430.8 282.7L435.7 285.8L435.1 287.6L421.5 297.2L407.9 315.0L406.7 325.1L394.6 334.0L390.6 346.6L383.3 357.5L378.8 358.4L374.2 363.3L374.0 367.3L363.4 376.7L355.6 375.5L358.0 371.1L353.4 351.0L341.6 340.4L337.1 341.7L336.5 337.1L332.8 338.8L333.5 340.7L332.1 343.4L328.3 342.8L323.6 331.7L318.8 332.6L313.9 326.9L302.6 337.5Z"/></g>
+   <path class="hl" d="M92.9 237.8L91.5 235.6L93.8 230.3L98.5 230.8L102.0 233.9L95.3 239.0ZM52.3 167.9L43.1 163.2L47.3 157.1L54.6 154.0L56.6 154.7L61.2 160.4L66.5 162.8L69.5 162.6L72.9 163.9L74.5 166.8L74.9 162.4L81.0 159.2L88.3 152.6L95.5 143.7L97.1 144.0L99.5 140.6L98.4 137.0L95.6 136.6L93.3 138.4L90.6 134.8L84.9 139.6L83.4 139.2L80.7 135.7L82.7 134.6L85.1 129.9L91.3 126.7L95.4 126.8L96.3 123.6L99.0 121.6L103.5 126.2L106.2 127.3L109.6 130.9L110.5 133.3L116.3 137.8L125.4 141.3L128.5 141.3L128.6 148.8L134.9 149.4L137.3 145.9L138.3 145.9L140.8 147.4L152.4 148.6L159.7 151.7L157.9 156.5L153.3 163.1L146.9 162.9L144.4 163.8L138.0 170.0L133.0 179.1L131.2 180.7L126.0 182.4L122.9 185.9L125.2 187.7L124.0 189.8L118.3 192.4L115.1 195.0L112.1 192.4L111.1 192.9L109.8 194.7L110.3 195.9L107.6 203.5L109.7 206.9L106.4 212.0L108.8 212.8L106.4 217.3L103.9 214.5L102.1 214.1L102.6 209.9L93.2 202.5L91.6 200.7L92.3 199.5L91.5 197.8L84.6 192.6L81.7 187.8L77.3 191.4L73.6 192.2L74.8 194.7L72.0 195.4L66.8 185.4L67.7 182.5L71.1 178.6L69.0 177.7L65.6 173.5L64.1 169.2Z"><title>L'Aquila</title></path><path class="hl" d="M376.5 272.7L379.4 271.7L378.9 268.4L382.3 267.6L381.6 273.1L385.9 277.4L388.5 276.4L391.0 272.3L395.0 275.7L391.5 280.5L390.5 280.9L388.5 279.7L385.8 281.3L384.9 283.0L386.2 287.8L383.0 296.8L378.7 298.3L375.5 298.2L372.9 295.6L373.4 292.0L372.3 288.4L375.3 282.6L375.8 280.8L374.1 277.3L376.4 274.1Z" data-place="gissi"><title>Gissi</title></path><path class="hl" d="M379.4 269.9L375.3 270.0L373.0 266.9L372.6 265.5L375.7 258.3L378.8 259.7L389.0 258.2L394.2 256.2L401.7 257.3L401.2 263.6L399.2 266.0L396.4 267.2L395.5 270.4L394.2 271.6L391.2 271.1L388.8 275.9L387.0 277.3L384.8 276.5L381.6 273.1L382.5 267.6L378.9 268.4Z" data-place="scerni"><title>Scerni</title></path><path class="hl" d="M428.3 293.0L428.3 291.4L425.9 286.9L419.1 284.6L418.6 283.6L420.0 283.0L421.6 280.2L426.2 275.5L428.2 270.8L434.9 274.2L430.8 282.7L435.8 286.2L431.7 291.3Z" data-place="sansalvo"><title>San Salvo</title></path><path class="hl" d="M402.9 250.5L401.5 240.9L403.4 236.6L402.7 234.0L414.5 239.4L417.7 239.9L418.4 238.7L419.5 240.2L420.2 244.9L420.2 252.5L421.1 256.3L420.0 262.4L422.5 265.9L428.2 270.8L426.2 275.5L421.6 280.2L420.0 283.0L417.7 283.7L415.2 279.3L412.5 277.8L412.9 272.8L412.6 269.8L411.6 269.4L411.8 265.5L411.0 263.2L406.1 254.4L403.4 253.3L402.6 254.3L401.7 253.8L401.7 251.9Z" data-place="porto"><title>Vasto</title></path>
+   <text class="nb" x="420" y="363" text-anchor="middle">Molise</text>
+   <g class="nb2"><circle cx="297.3" cy="144.8" r="2"/><text class="nb" x="291.3" y="147.8" text-anchor="end">Pescara</text><circle cx="172.2" cy="79.7" r="2"/><text class="nb" x="172.2" y="73.7" text-anchor="middle">Teramo</text></g>
+   <g class="pt"><circle class="ping" cx="97.7" cy="181.8" r="5"/><circle cx="97.7" cy="181.8" r="5"/><text x="107.7" y="185.8">L'Aquila</text></g>
+   <g class="pt" data-place="gissi" tabindex="0" role="button" aria-label="Gissi"><circle class="ping" cx="377.7" cy="291.6" r="5"/><circle cx="377.7" cy="291.6" r="5"/><text x="367.7" y="295.6" text-anchor="end">Gissi</text></g>
+   <g class="pt" data-place="scerni" tabindex="0" role="button" aria-label="Scerni"><circle class="ping" cx="384.9" cy="267.0" r="5"/><circle cx="384.9" cy="267.0" r="5"/><text x="374.9" y="271.0" text-anchor="end">Scerni</text></g>
+   <g class="pt" data-place="sansalvo" tabindex="0" role="button" aria-label="San Salvo"><circle class="ping" cx="424.1" cy="284.2" r="5"/><circle cx="424.1" cy="284.2" r="5"/><text x="434.1" y="288.2" text-anchor="start">San Salvo</text></g>
+   <g class="pt" data-place="porto" tabindex="0" role="button" aria-label="Porto di Vasto"><circle class="ping" cx="418.7" cy="238.9" r="5"/><circle cx="418.7" cy="238.9" r="5"/><text x="428.7" y="242.9" text-anchor="start">Porto di Vasto</text></g>
+   <text class="sea" x="536" y="70" text-anchor="end">Mare Adriatico</text>
+   <g class="sc"><path d="M16 381 h148.6 M16 381 v-4 M164.6 381 v-4"/><text x="16" y="375">50 km</text></g>
+  </svg>
+   <div class="pinfo" id="pinfo" hidden aria-live="polite"></div>
+  </div>
+ </div>
+</section>
 
-      document.addEventListener('click', (event) => {
-        if (menuToggle.checked) {
-          const target = event.target;
-          if (!optionsMenu.contains(target) && !menuButton.contains(target) && target !== menuToggle) {
-            menuToggle.checked = false;
-          }
-        }
-      });
+<section id="collaborazioni" class="alt">
+ <div class="wrap">
+  <h2>Collaborazioni</h2>
+  <p class="lead">Lavori realizzati per testate, aziende ed eventi.</p>
+  <div class="cards">
+   <div class="card"><h3>VastoWeb</h3><p>Foto aeree per gli articoli del perito industriale Riccardo Ettore Tittaferrante sul territorio. Dall'articolo del 17 dicembre 2026 le riprese aeree sono accreditate a mio nome.</p>
+    <div class="links">
+     <a href="https://vastoweb.com/2026/12/attualita/il-vastese-poteva-diventare-un-territorio-di-eccellenze-ma-non-ha-saputo-fare-sistema/" target="_blank" rel="noopener" data-new="2026-12-17">Fare sistema nel Vastese ↗</a>
+     <a href="https://vastoweb.com/2026/12/vastese/il-futuro-industriale-del-vastese-passa-anche-per-i-suoi-binari-dimenticati/" target="_blank" rel="noopener">Binari dimenticati ↗</a>
+     <a href="https://vastoweb.com/2026/10/lavoro-ed-economia/perdere-lhydrogen-valley-della-val-sinello-e-una-sconfitta-per-il-territorio/" target="_blank" rel="noopener">Hydrogen Valley ↗</a>
+     <a href="https://vastoweb.com/2026/10/apertura/dalla-fondovalle-sinello-al-viadotto-sente-tittaferrante-riapre-il-dibattito-sul-collegamento-che-avrebbe-potuto-cambiare-lalto-vastese/" target="_blank" rel="noopener">Fondovalle Sinello ↗</a>
+    </div></div>
+   <div class="card"><h3>CMW - Wiking Group</h3><p>Riprese video per l'azienda (solo riprese).</p>
+    <div class="links"><a href="https://www.instagram.com/s/aGlnaGxpZ2h0OjE3OTU3OTg3ODQyODkwNzM3?story_media_id=3901344750418806907&amp;mdxt=MWhqbG1zdHJmeHk3OA==" target="_blank" rel="noopener">Guarda il video ↗</a></div></div>
+   <div class="card"><h3>Riprese per La Cantera</h3><p>Riprese realizzate per La Cantera durante una partita di calcio degli Under 15, per ringraziare il nuovo sponsor Gabetti.</p>
+    <div class="links"><a href="https://www.instagram.com/p/DQsXAjniGhm/" target="_blank" rel="noopener">Guarda il video ↗</a></div></div>
+   <div class="card"><h3>40° anniversario del Complesso Bandistico di Gissi</h3><p>Lavoro realizzato per il 40° anniversario del Complesso Bandistico di Gissi.</p>
+    <div class="links"><a href="#lavori" data-work="banda">Vedi la foto ↓</a></div></div>
+   <div class="card"><h3>Evento Santalù</h3><p>Tre giornate di riprese pianificate: il luogo, come arrivare e l'intera giornata dell'evento.</p>
+    <div class="links"><a href="#lavori" data-go="eventi">Vedi i video ↓</a></div></div>
+   <div class="card"><h3>Fiera imprese simulate</h3><p>Video in 72 ore per far scoprire Gissi alla XII fiera internazionale delle imprese simulate.</p>
+    <div class="links"><a href="https://www.youtube.com/watch?v=VzoTzIW2QZ8" target="_blank" rel="noopener">Guarda su YouTube ↗</a></div></div>
+  </div>
+ </div>
+</section>
 
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && menuToggle.checked) {
-          menuToggle.checked = false;
-        }
-      });
-    }
+<section id="sviluppo">
+ <div class="wrap">
+  <h2>Sviluppo software</h2>
+  <p class="lead">Progetti web e di programmazione.</p>
+  <div class="cards">
+   <div class="card"><h3>Portfolio dinamico</h3><p>Questo sito: HTML, CSS e JavaScript.</p><div class="links"><a href="https://github.com/An7onio9/Sito" target="_blank" rel="noopener">Codice su GitHub ↗</a></div></div>
+   <div class="card"><h3>Algoritmo del simplesso</h3><p>Script per risolvere problemi di programmazione lineare.</p><div class="links"><a href="script.html" target="_blank">Usa lo script ↗</a></div></div>
+  </div>
+ </div>
+</section>
 
-    // --- EFFETTO CASCATA ALLO SCROLL ---
-    function initScrollFade() {
-      const items = document.querySelectorAll('.fade-in, .gallery-item, .project-card');
-      if (!items.length) return;
+<section id="chi-sono" class="alt">
+ <div class="wrap about">
+  <img src="png/iopersito.jpg" alt="Antonio Costantino" onerror="this.style.visibility='hidden'">
+  <div>
+   <h2>Chi sono</h2>
+   <p>Studente di Informatica all'Università dell'Aquila e pilota di droni certificato. Realizzo foto e riprese aeree per raccontare il territorio e sviluppo siti web e software.</p>
+  </div>
+ </div>
+</section>
 
-      const observerOptions = { threshold: 0.1 };
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry, index) => {
-          if (entry.isIntersecting) {
-            setTimeout(() => {
-              entry.target.classList.add('visible');
-            }, (index % 3) * 100);
-            observer.unobserve(entry.target);
-          }
-        });
-      }, observerOptions);
+<section id="contatti" class="contact">
+ <div class="wrap">
+  <h2>Hai un progetto in mente?</h2>
+  <p class="lead">Compila qui sotto: si apre un'email già pronta da inviare. Oppure scrivimi direttamente.</p>
+  <form class="rq" id="rq">
+   <label>Che lavoro ti serve?<select name="tipo" required><option value="">Scegli…</option><option>Foto aeree</option><option>Video e montaggio</option><option>Riprese per un evento</option><option>Altro</option></select></label>
+   <label>Dove?<input name="luogo" required placeholder="Comune o luogo"></label>
+   <label>Quando?<input name="quando" placeholder="Data o periodo, per esempio fine marzo"></label>
+   <label>Come ti chiami?<input name="nome" required autocomplete="name"></label>
+   <label class="full">Altro da sapere<textarea name="note" rows="3" placeholder="A cosa serve, durata, cosa vuoi mostrare…"></textarea></label>
+   <div class="full acts"><button class="btn" type="submit">Prepara la richiesta</button><button class="btn ghost" type="button" id="rqCopy">Copia il testo</button><span id="rqMsg" role="status"></span></div>
+  </form>
+  <div class="row">
+   <a class="btn" href="mailto:acostantino2005@gmail.com?subject=Richiesta%20lavoro">Scrivimi via email</a>
+   <!-- <a class="btn ghost" href="https://wa.me/39NUMERO">WhatsApp</a> -->
+   <a class="btn ghost" href="https://www.instagram.com/antonio_costantino05/" target="_blank" rel="noopener">Instagram</a>
+   <a class="btn ghost" href="https://www.linkedin.com/in/antonio-costantino-6b9562305/" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+ </div>
+</section>
+</main>
 
-      items.forEach(item => observer.observe(item));
-    }
-  </script>
+<footer>© <span id="y"></span> Antonio Costantino · Foto e video protetti da copyright, riproduzione vietata senza autorizzazione.</footer>
 
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Anteprima">
+ <button class="x" aria-label="Chiudi">×</button>
+ <button class="nv p" aria-label="Precedente">‹</button>
+ <button class="nv n" aria-label="Successivo">›</button>
+ <div id="lbm"></div>
+ <div class="info"><h3 id="lbt"></h3><p id="lbd"></p></div>
+ <span class="ct" id="lbc"></span>
+</div>
+
+<script>
+let LANG='it';
+const EN={"Principale": "Main", "Lavori": "Work", "Servizi": "Services", "Collaborazioni": "Collaborations", "Chi sono": "About", "Contattami": "Contact me", "Apri il menu": "Open menu", "Cambia lingua": "Change language", "Sezioni": "Sections", "Inizio": "Top", "Sviluppo": "Development", "Contatti": "Contact", "Foto e riprese aeree": "Aerial photos and videos", "con drone": "by drone", "Per raccontare il territorio dall'alto: borghi, eventi e luoghi di lavoro in Abruzzo.": "Telling the story of the land from above: villages, events and workplaces in Abruzzo.", "Guarda i lavori": "See my work", "Pilota UAS certificato · Open A1-A3": "Certified UAS pilot · Open A1-A3", "Assicurato": "Insured", "Pubblicato su · Realizzato per": "Published on · Made for", "Evento Santalù": "Santalù event", "Fiera imprese simulate": "Simulated enterprises fair", "Una selezione di foto e video realizzati con un DJI Mini 3 Pro.": "A selection of photos and videos shot with a DJI Mini 3 Pro.", "Tutti": "All", "Foto": "Photos", "Borghi e territorio": "Villages & landscape", "Eventi": "Events", "Mostra tutti": "Show all", "Mostra altro": "Show more", "Cosa posso fare per te": "What I can do for you", "Lavoro soprattutto nel Vastese e in Abruzzo.": "I work mainly in the Vastese area and across Abruzzo.", "Foto aeree": "Aerial photography", "Scatti dall'alto di borghi, strutture, paesaggi e aree produttive, consegnati in alta risoluzione.": "Shots from above of villages, buildings, landscapes and industrial areas, delivered in high resolution.", "Video e montaggio": "Video and editing", "Riprese con drone, montaggio e consegna rapida: un video per una fiera è stato realizzato in 72 ore.": "Drone footage, editing and fast delivery: a video for a trade fair was made in 72 hours.", "Riprese pianificate nei dettagli, anche su più giornate, come per l'evento Santalù.": "Footage planned in detail, even across several days, as for the Santalù event.", "Come funziona: mi scrivi cosa ti serve, ricevi un preventivo, concordiamo sopralluogo e consegna.": "How it works: you tell me what you need, you get a quote, we agree on a site visit and delivery.", "Dove lavoro": "Where I work", "Lavoro soprattutto nel Vastese e in Abruzzo. Hai un luogo diverso in mente? Scrivimi.": "I work mainly in the Vastese area and across Abruzzo. Have a different place in mind? Write to me.", "Scrivimi la zona": "Tell me the location", "Lavori realizzati per testate, aziende ed eventi.": "Work made for news outlets, companies and events.", "Foto aeree per gli articoli del perito industriale Riccardo Ettore Tittaferrante sul territorio. Dall'articolo del 17 dicembre 2026 le riprese aeree sono accreditate a mio nome.": "Aerial photos for industrial expert Riccardo Ettore Tittaferrante's articles on the local area. Since the article of 17 December 2026, the aerial footage is credited to me.", "Fare sistema nel Vastese ↗": "Working together in the Vastese ↗", "Binari dimenticati ↗": "Forgotten railways ↗", "Riprese video per l'azienda (solo riprese).": "Video footage for the company (filming only).", "Guarda il video ↗": "Watch the video ↗", "Riprese per La Cantera": "Footage for La Cantera", "Riprese realizzate per La Cantera durante una partita di calcio degli Under 15, per ringraziare il nuovo sponsor Gabetti.": "Footage made for La Cantera during an Under-15 football match, to thank the new sponsor Gabetti.", "Tre giornate di riprese pianificate: il luogo, come arrivare e l'intera giornata dell'evento.": "Three planned days of filming: the venue, how to get there and the whole event day.", "Vedi i video ↓": "See the videos ↓", "Video in 72 ore per far scoprire Gissi alla XII fiera internazionale delle imprese simulate.": "A video made in 72 hours to showcase Gissi at the 12th international simulated enterprises fair.", "Guarda su YouTube ↗": "Watch on YouTube ↗", "Sviluppo software": "Software development", "Progetti web e di programmazione.": "Web and programming projects.", "Portfolio dinamico": "Dynamic portfolio", "Questo sito: HTML, CSS e JavaScript.": "This site: HTML, CSS and JavaScript.", "Codice su GitHub ↗": "Code on GitHub ↗", "Algoritmo del simplesso": "Simplex algorithm", "Script per risolvere problemi di programmazione lineare.": "A script to solve linear programming problems.", "Usa lo script ↗": "Use the script ↗", "Studente di Informatica all'Università dell'Aquila e pilota di droni certificato. Realizzo foto e riprese aeree per raccontare il territorio e sviluppo siti web e software.": "Computer Science student at the University of L'Aquila and certified drone pilot. I make aerial photos and videos to tell the story of the land, and I build websites and software.", "Hai un progetto in mente?": "Have a project in mind?", "Compila qui sotto: si apre un'email già pronta da inviare. Oppure scrivimi direttamente.": "Fill in the form below: a ready-to-send email will open. Or write to me directly.", "Che lavoro ti serve?": "What do you need?", "Scegli…": "Choose…", "Riprese per un evento": "Event filming", "Altro": "Other", "Dove?": "Where?", "Comune o luogo": "Town or place", "Quando?": "When?", "Data o periodo, per esempio fine marzo": "Date or period, e.g. late March", "Come ti chiami?": "Your name", "Altro da sapere": "Anything else I should know", "A cosa serve, durata, cosa vuoi mostrare…": "What it's for, length, what you want to show…", "Prepara la richiesta": "Prepare the request", "Copia il testo": "Copy the text", "Scrivimi via email": "Email me", "Antonio Costantino · Foto e video protetti da copyright, riproduzione vietata senza autorizzazione.": "Antonio Costantino · Photos and videos are protected by copyright; reproduction without permission is prohibited.", "Anteprima": "Preview", "Chiudi": "Close", "Precedente": "Previous", "Successivo": "Next", "Mare Adriatico": "Adriatic Sea", "Porto di Vasto": "Port of Vasto", "Guarda il video": "Watch the video", "Apri la foto": "Open the photo", "Gissi tra le nuvole": "Gissi among the clouds", "Banda Gissi": "Gissi Band", "Presentazione Santalù": "Santalù presentation", "Gissi paese": "Gissi village", "Macchina Porto": "Car at the port", "Rettilineo Porto": "Port straight", "Nave in mare": "Ship at sea", "Raduno auto e moto d'epoca": "Classic car and motorbike rally", "Mare": "Sea", "Evento": "Event", "Concerto per il 40° anniversario del Complesso Bandistico di Gissi.": "Concert for the 40th anniversary of the Gissi Band.", "Ripresa per presentare la zona che ospiterà l'evento di Santalù.": "Footage presenting the area that will host the Santalù event.", "Ripresa aerea di Gissi tra le nuvole.": "Aerial footage of Gissi among the clouds.", "Ripresa aerea del corso di Gissi.": "Aerial footage of Corso di Gissi.", "Veduta aerea del paese di Gissi.": "Aerial view of the village of Gissi.", "Ripresa aerea di una nave in mare.": "Aerial footage of a ship at sea.", "Riprese del raduno di auto e moto d'epoca.": "Footage of the classic car and motorbike rally.", "_title": "Antonio Costantino | Aerial photos and videos by drone", "_desc": "Aerial photos and videos by drone in Abruzzo. Certified and insured UAS pilot (Open A1-A3). Web and software development.", "Clicca su un luogo della mappa per vedere gli articoli e i lavori.": "Click a place on the map to see articles and work.", "Articoli": "Articles", "Vedi foto e video": "See photos and videos", "Fare sistema nel Vastese": "Working together in the Vastese", "Fondovalle Sinello e viadotto Sente": "Sinello Valley road and Sente viaduct", "Binari dimenticati": "Forgotten railways", "Mappa dell'Abruzzo con L'Aquila, Gissi, Scerni, San Salvo e il Porto di Vasto": "Map of Abruzzo with L'Aquila, Gissi, Scerni, San Salvo and the Port of Vasto", "Vedi la foto ↓": "See the photo ↓", "40° anniversario del Complesso Bandistico di Gissi": "40th anniversary of the Gissi Band", "Lavoro realizzato per il 40° anniversario del Complesso Bandistico di Gissi.": "Work made for the 40th anniversary of the Gissi Band."};
+const tr=x=>LANG==='en'&&EN[x]||x;
+
+/* ===== LAVORI: per aggiungerne uno basta una riga =====
+   t=titolo, p=luogo, c=categoria (borghi|eventi|""), k=foto|video,
+   th=miniatura (cover), f=file grande (foto oppure MP4).
+   I primi 4 della lista sono quelli mostrati prima del tasto "Mostra altro". */
+const W=[
+ {t:"Gissi",p:"Gissi Vecchia",l:"gissi",c:"borghi",k:"foto",th:"png/foto/gissi.jpg",f:"png/foto/gissi.jpg"},
+ {t:"Gissi tra le nuvole",p:"Gissi",l:"gissi",c:"borghi",k:"video",th:"png/cover/cover_nuvole.webp",f:"png/video/gissi_nuvole.mp4",d:"Ripresa aerea di Gissi tra le nuvole."},
+ {t:"Banda Gissi",p:"Gissi",l:"gissi",c:"eventi",k:"foto",th:"png/cover/cover_banda.webp",f:"png/foto/banda.webp",d:"Concerto per il 40° anniversario del Complesso Bandistico di Gissi."},
+ {t:"Presentazione Santalù",p:"Santalù",c:"eventi",k:"video",th:"png/cover/cover_pres.webp",f:"png/video/santalupres.mp4",d:"Ripresa per presentare la zona che ospiterà l'evento di Santalù."},
+ {t:"Corso di Gissi",p:"Gissi",l:"gissi",c:"borghi",k:"video",th:"png/cover/cover_corso.webp",f:"png/video/corso_gissi.mp4",d:"Ripresa aerea del corso di Gissi."},
+ {t:"Gissi paese",p:"Gissi",l:"gissi",c:"borghi",k:"foto",th:"png/cover/cover_fotogissi.webp",f:"png/foto/fotogissi.jpeg",d:"Veduta aerea del paese di Gissi."},
+ {t:"Macchina Porto",p:"Porto di Vasto",l:"porto",c:"borghi",k:"foto",th:"png/cover/cover_porto.webp",f:"png/foto/porto.webp"},
+ {t:"Rettilineo Porto",p:"Porto di Vasto",l:"porto",c:"borghi",k:"video",th:"png/cover/cover_strada.webp",f:"png/video/macchina_rettilineo.mp4"},
+ {t:"Nave in mare",p:"Mare",c:"borghi",k:"video",th:"png/cover/cover_nave.webp",f:"png/video/nave.mp4",d:"Ripresa aerea di una nave in mare."},
+ {t:"Man Stewart Santalù",p:"Santalù",c:"eventi",k:"video",th:"png/cover/cover_man.webp",f:"png/video/manst.mp4"},
+ {t:"DanteB Santalù",p:"Santalù",c:"eventi",k:"video",th:"png/cover/cover_dante.webp",f:"png/video/dantesl.mp4"},
+ {t:"Raduno auto e moto d'epoca",p:"Evento",c:"eventi",k:"video",th:"png/cover/cover_raduno.webp",f:"png/video/raduno.mp4",d:"Riprese del raduno di auto e moto d'epoca."}
+];
+const $=s=>document.querySelector(s),grid=$('#grid'),lb=$('#lb');
+function build(){grid.innerHTML=W.map((w,i)=>`<button class="tile" data-i="${i}" data-c="${w.c}" data-l="${w.l||''}" data-t="${w.k}" aria-label="${tr(w.k==='video'?'Guarda il video':'Apri la foto')}: ${tr(w.t)}"><img src="${w.th}" alt="${tr(w.t)}, ${tr(w.p)}" loading="lazy" draggable="false" onerror="this.remove()"><span class="cap"><b>${tr(w.t)}</b><small>${tr(w.p)} · ${w.k==='video'?'Video':(LANG==='en'?'Photo':'Foto')}</small></span></button>`).join('')}
+build();
+
+/* Filtri + "Mostra altro": prima si vedono solo i primi LIMIT lavori */
+const mq=matchMedia('(min-width:900px)'),lim=()=>mq.matches?3:4;let open=false,flt='all';
+function refresh(){
+ const f=flt;let n=0;
+ [...grid.children].forEach(t=>{
+  const ok=f==='all'||t.dataset.t===f||t.dataset.c===f||t.dataset.l===f;
+  t.hidden=!ok;
+  t.classList.toggle('more',ok&&++n>lim());t.classList.toggle('big',ok&&n===1&&!open);
+ });
+ grid.classList.toggle('open',open);
+ $('#more').hidden=open||n<=lim();
+}
+function setFilter(f){
+ flt=f;const PL={gissi:'Gissi',porto:'Porto di Vasto'},w=$('#where');w.hidden=!PL[f];if(PL[f])$('#wt').textContent=LANG==='en'?(f==='porto'?'Work at the Port of Vasto':'Work in Gissi'):'Lavori a '+PL[f];
+ document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+ open=false;refresh();
+}
+$('#more').onclick=()=>{
+ const fresh=[...grid.querySelectorAll('.tile.more')].filter(t=>!t.hidden);
+ open=true;refresh();
+ fresh.forEach((t,i)=>{t.style.animationDelay=i*70+'ms';t.classList.add('rise');
+  t.addEventListener('animationend',()=>{t.classList.remove('rise');t.style.animationDelay=''},{once:true})});
+};
+refresh();mq.addEventListener('change',refresh);
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setFilter(b.dataset.f)});
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>setFilter(a.dataset.go)));
+
+/* Anteprima ingrandita: frecce, tastiera, swipe */
+let list=[],cur=0,last=null;
+function show(el,dir){
+ const w=W[el.dataset.i];cur=list.indexOf(el);
+ const m=$('#lbm');m.className='';void m.offsetWidth;m.className=dir>0?'to-r':dir<0?'to-l':'to-in';
+ m.innerHTML=w.k==='video'
+  ?`<video src="${w.f}" poster="${w.th}" controls playsinline controlsList="nodownload" autoplay></video>`
+  :`<img src="${w.f}" alt="${tr(w.t)}, ${tr(w.p)}" draggable="false">`;
+ $('#lbt').textContent=tr(w.t);$('#lbd').textContent=tr(w.p)+(w.d?' — '+tr(w.d):'');
+ $('#lbc').textContent=(cur+1)+' / '+list.length;
+}
+function step(d){show(list[(cur+d+list.length)%list.length],d)}
+function closeLb(){lb.classList.remove('on');$('#lbm').innerHTML='';document.body.style.overflow='';last&&last.focus()}
+grid.addEventListener('click',e=>{
+ const t=e.target.closest('.tile');if(!t)return;
+ last=t;list=[...grid.children].filter(x=>!x.hidden&&(open||!x.classList.contains('more')));
+ lb.classList.add('on');document.body.style.overflow='hidden';show(t);lb.querySelector('.x').focus();
+});
+lb.querySelector('.x').onclick=closeLb;
+lb.querySelector('.p').onclick=()=>step(-1);
+lb.querySelector('.n').onclick=()=>step(1);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+document.addEventListener('keydown',e=>{
+ if(!lb.classList.contains('on'))return;
+ if(e.key==='Escape')closeLb();
+ if(e.key==='ArrowLeft')step(-1);
+ if(e.key==='ArrowRight')step(1);
+});
+let sx=null;
+lb.addEventListener('touchstart',e=>{sx=e.target.closest('video')?null:e.touches[0].clientX},{passive:true});
+lb.addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>60)step(d<0?1:-1)},{passive:true});
+/* Deterrente leggero (la vera protezione: watermark + bassa risoluzione online) */
+[grid,lb].forEach(el=>el.addEventListener('contextmenu',e=>e.preventDefault()));
+
+/* Barra di avanzamento */
+const pg=$('#pg'),de=document.documentElement;
+addEventListener('scroll',()=>{pg.style.transform='scaleX('+(de.scrollTop/(de.scrollHeight-de.clientHeight||1))+')'},{passive:true});
+/* Comparsa graduale */
+de.classList.add('js');
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('main h2,.lead,.card,.stat,.about,.strip,.map,.steps').forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--d',(i%3)*90+'ms');io.observe(el)});
+/* Mappa cliccabile: filtra la galleria per luogo */
+const U={h:'https://vastoweb.com/2026/10/lavoro-ed-economia/perdere-lhydrogen-valley-della-val-sinello-e-una-sconfitta-per-il-territorio/',f:'https://vastoweb.com/2026/10/apertura/dalla-fondovalle-sinello-al-viadotto-sente-tittaferrante-riapre-il-dibattito-sul-collegamento-che-avrebbe-potuto-cambiare-lalto-vastese/',b:'https://vastoweb.com/2026/12/vastese/il-futuro-industriale-del-vastese-passa-anche-per-i-suoi-binari-dimenticati/',s:'https://vastoweb.com/2026/12/attualita/il-vastese-poteva-diventare-un-territorio-di-eccellenze-ma-non-ha-saputo-fare-sistema/'};
+const PLACES={gissi:{n:'Gissi',a:[['Fare sistema nel Vastese',U.s],['Hydrogen Valley, Val Sinello',U.h],['Fondovalle Sinello e viadotto Sente',U.f]]},scerni:{n:'Scerni',a:[['Fare sistema nel Vastese',U.s]]},sansalvo:{n:'San Salvo',a:[['Binari dimenticati',U.b]]},porto:{n:'Porto di Vasto',a:[['Binari dimenticati',U.b]]}};
+let curPlace=null;
+function showPlace(k){
+ const p=PLACES[k],box=$('#pinfo');if(!p)return;curPlace=k;
+ const cnt=W.filter(w=>w.l===k).length,en=LANG==='en';
+ box.innerHTML='<h3>'+tr(p.n)+'</h3>'
+  +(p.a.length?'<p class="pl">'+tr('Articoli')+'</p><div class="links">'+p.a.map(a=>'<a href="'+a[1]+'" target="_blank" rel="noopener">'+tr(a[0])+' ↗</a>').join('')+'</div>':'')
+  +(cnt?'<p class="pl">'+cnt+' '+(en?(cnt===1?'item':'items')+' in the gallery':(cnt===1?'lavoro':'lavori')+' in galleria')+'</p><button class="btn ghost sm" type="button" id="pgo">'+tr('Vedi foto e video')+'</button>':'');
+ box.hidden=false;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
+ const g=$('#pgo');if(g)g.onclick=()=>goPlace(k);
+}
+const goPlace=k=>{setFilter(k);$('#lavori').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const mp=document.querySelector('.mapbox');
+mp.addEventListener('click',e=>{const t=e.target.closest('[data-place]');if(t)showPlace(t.dataset.place)});
+mp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-place]');if(t){e.preventDefault();showPlace(t.dataset.place)}}});
+$('#wall').onclick=()=>setFilter('all');
+
+/* Mirino che segue il mouse nella prima schermata */
+const hero=document.querySelector('.hero'),fo=hero.querySelector('.focus'),fc=$('#fc');
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ let tx=0,ty=0,x=0,y=0,run=false;
+ const loop=()=>{x+=(tx-x)*.18;y+=(ty-y)*.18;fo.style.transform='translate('+x+'px,'+y+'px)';if(run)requestAnimationFrame(loop)};
+ hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;
+  if(!fo.classList.contains('on')){x=tx;y=ty}
+  fo.classList.add('on');fo.classList.toggle('flip',tx>r.width-270);
+  fc.textContent=(42.018-(ty/r.height-.5)*.04).toFixed(3)+'° N · '+(14.545+(tx/r.width-.5)*.08).toFixed(3)+'° E';
+  if(!run){run=true;requestAnimationFrame(loop)}});
+ hero.addEventListener('pointerleave',()=>{fo.classList.remove('on');run=false});
+ hero.addEventListener('pointerdown',()=>fo.classList.add('lock'));
+ addEventListener('pointerup',()=>fo.classList.remove('lock'));
+}
+
+/* Richiesta guidata: prepara un'email già compilata */
+const rq=$('#rq');
+const rqText=()=>{const f=new FormData(rq),en=LANG==='en';return (en?'Hello Antonio,\n\nI would like to request a job.\n\nType of work: ':'Ciao Antonio,\n\nvorrei richiedere un lavoro.\n\nTipo di lavoro: ')+f.get('tipo')+(en?'\nLocation: ':'\nLuogo: ')+f.get('luogo')+(en?'\nWhen: ':'\nQuando: ')+(f.get('quando')||(en?'to be decided':'da definire'))+'\n'+(f.get('note')?(en?'Notes: ':'Note: ')+f.get('note')+'\n':'')+(en?'\nThank you,\n':'\nGrazie,\n')+f.get('nome')};
+rq.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(rq);
+ location.href='mailto:acostantino2005@gmail.com?subject='+encodeURIComponent((LANG==='en'?'Request: ':'Richiesta: ')+f.get('tipo')+' - '+f.get('luogo'))+'&body='+encodeURIComponent(rqText());
+ $('#rqMsg').textContent=(LANG==='en'?'Your email app is opening: check and send.':'Si apre il tuo programma di posta: controlla e invia.')});
+$('#rqCopy').onclick=async()=>{if(!rq.reportValidity())return;
+ try{await navigator.clipboard.writeText(rqText());$('#rqMsg').textContent=(LANG==='en'?'Text copied: paste it into an email to acostantino2005@gmail.com.':'Testo copiato: incollalo in una mail a acostantino2005@gmail.com.')}
+ catch(_){$('#rqMsg').textContent=(LANG==='en'?'Could not copy: use "Prepare the request".':'Non riesco a copiare: usa "Prepara la richiesta".')}};
+
+/* "Scrivimi la zona": porta al modulo e mette il cursore su "Dove?" */
+$('#zonaBtn').addEventListener('click',()=>setTimeout(()=>rq.elements.luogo.focus({preventScroll:true}),700));
+
+/* Etichetta NEW: basta mettere data-new="AAAA-MM-GG" (data di uscita) su un link; sparisce da sola dopo NEW_DAYS giorni */
+const NEW_DAYS=21;
+document.querySelectorAll('[data-new]').forEach(a=>{
+ const age=(Date.now()-new Date(a.dataset.new+'T00:00:00'))/864e5;
+ if(age<=NEW_DAYS)a.insertAdjacentHTML('beforeend',' <span class="new">NEW</span>');
+});
+
+/* Link che aprono un lavoro della galleria: data-work="parte del nome del file" */
+document.querySelectorAll('[data-work]').forEach(a=>a.addEventListener('click',e=>{
+ e.preventDefault();const i=W.findIndex(w=>w.f.includes(a.dataset.work));if(i<0)return;
+ setFilter(W[i].c||'all');const t=grid.children[i];if(t.classList.contains('more')){open=true;refresh()}
+ $('#lavori').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ setTimeout(()=>t.click(),520);
+}));
+
+/* Menu mobile */
+const menu=$('#menu'),burger=$('#burger');
+burger.onclick=()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)};
+menu.addEventListener('click',e=>{if(e.target.tagName==='A'){menu.classList.remove('open');burger.setAttribute('aria-expanded',false)}});
+$('#y').textContent=new Date().getFullYear();
+
+
+/* Italiano / inglese */
+const TITLE_IT=document.title,DESC_IT=document.querySelector('meta[name=description]').content;
+function applyLang(l){
+ LANG=l;document.documentElement.lang=l;
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return /^(SCRIPT|STYLE)$/.test(p.nodeName)||p.closest('#grid,.lb,#wt,#pinfo,#langfx')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+ for(let n;n=w.nextNode();){
+  if(n._o===undefined){n._o=n.nodeValue;n._k=n._o.replace(/\s+/g,' ').trim();n._a=/^\s*/.exec(n._o)[0];n._z=/\s*$/.exec(n._o)[0]}
+  if(EN[n._k])n.nodeValue=l==='en'?n._a+EN[n._k]+n._z:n._o;
+ }
+ document.querySelectorAll('[placeholder],[aria-label],[alt],[title]').forEach(el=>{if(el.closest('#grid'))return;el._oa=el._oa||{};
+  ['placeholder','aria-label','alt','title'].forEach(a=>{if(!el.hasAttribute(a))return;if(el._oa[a]===undefined)el._oa[a]=el.getAttribute(a);const v=el._oa[a];el.setAttribute(a,l==='en'&&EN[v]?EN[v]:v)})});
+ document.title=l==='en'?EN._title:TITLE_IT;document.querySelector('meta[name=description]').content=l==='en'?EN._desc:DESC_IT;
+ $('#lang').dataset.l=l;
+ build();setFilter(flt);if(curPlace)showPlace(curPlace);
+}
+$('#lang').onclick=()=>{
+ const fx=$('#langfx');if(fx.classList.contains('on'))return;
+ const l=LANG==='en'?'it':'en';try{localStorage.setItem('lang',l)}catch(_){}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){applyLang(l);return}
+ $('#langname').textContent=l==='en'?'English':'Italiano';fx.classList.add('on');
+ setTimeout(()=>applyLang(l),280);setTimeout(()=>fx.classList.remove('on'),900);
+};
+let startLang=new URLSearchParams(location.search).get('lang');
+if(!startLang){try{startLang=localStorage.getItem('lang')}catch(_){}}
+if(startLang==='en')applyLang('en');
+</script>
 </body>
 </html>
