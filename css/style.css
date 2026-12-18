@@ -284,3 +284,12 @@ footer a{color:var(--mut)}footer a:hover{color:var(--ac)}footer p+p{margin-top:6
 .langfx{align-content:center;gap:14px}
 .langfx small{font:400 clamp(.8rem,2.6vw,1.05rem) var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--tx);opacity:0;transform:translateY(10px);transition:opacity .35s .12s,transform .5s .12s cubic-bezier(.2,.7,.2,1)}
 .langfx.on small{opacity:.85;transform:none}
+
+/* ===== Chi sono: schede e strumenti ===== */
+.facts{margin-top:40px}
+.k{display:block;margin:0 0 8px;font:400 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+.facts .card h3{font-size:1.2rem;margin-bottom:6px}
+.facts+.k{margin-top:32px}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px}
+.tagrow span{padding:6px 12px;border:1px solid var(--line);border-radius:2px;font:400 .85rem var(--sans);color:var(--mut);transition:border-color .25s,color .25s}
+@media(hover:hover){.tagrow span:hover{border-color:var(--ac);color:var(--tx)}}
