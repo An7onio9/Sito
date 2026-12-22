@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHOSTLINE — Overlay telemetria per droni FPV, gratis</title>
+<meta name="description" content="Trasforma il log di telemetria (CSV) del tuo drone in un video overlay trasparente con velocità, altezza e movimento stick. Gratis, nel browser, nessun upload.">
+<meta property="og:title" content="GHOSTLINE — Overlay telemetria per droni FPV">
+<meta property="og:description" content="Carica il CSV di volo e scarica un video trasparente con velocità, altezza e stick, pronto da sovrapporre alle riprese. Gratis, tutto nel browser.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GHOSTLINE — Overlay telemetria per droni FPV">
+<meta name="twitter:description" content="Carica il CSV di volo e scarica un video trasparente con velocità, altezza e stick, gratis nel browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A0E0C'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-weight='700' font-size='34' fill='%234CFF9E' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0A0E0C;
+    --panel:#12211C;
+    --panel-2:#182B24;
+    --border:#233A31;
+    --border-soft:#1A2C25;
+    --text:#E8F0EA;
+    --text-muted:#7C9186;
+    --text-faint:#4E625A;
+    --speed:#4CFF9E;
+    --alt:#FFB238;
+    --stick:#4FD3FF;
+    --danger:#FF5C6A;
+    --radius:3px;
+    --mono:'JetBrains Mono', monospace;
+    --disp:'Rajdhani', sans-serif;
+    --body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 1200px 600px at 20% -10%, rgba(76,255,158,0.05), transparent),
+      radial-gradient(ellipse 900px 500px at 100% 100%, rgba(79,211,255,0.04), transparent),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--speed);color:#04140B;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 28px;border-bottom:1px solid var(--border-soft);
+    background:linear-gradient(180deg, rgba(18,33,28,0.6), transparent);
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;}
+  .brand-mark{
+    font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:1px;
+    color:var(--text);cursor:pointer;transition:opacity .15s ease;user-select:none;
+  }
+  .brand-mark:hover{opacity:0.8;}
+  .brand-mark span{color:var(--speed);}
+  .brand-sub{
+    font-family:var(--mono);font-size:11px;color:var(--text-faint);
+    letter-spacing:1.5px;text-transform:uppercase;
+    border-left:1px solid var(--border);padding-left:10px;
+  }
+  .topbar-right{font-family:var(--mono);font-size:11px;color:var(--text-faint);letter-spacing:1px;}
+  .topbar-right b{color:var(--text-muted);}
+  .topbar-right-group{display:flex;align-items:center;gap:18px;}
+  .kofi-btn{
+    display:flex;align-items:center;gap:6px;
+    font-family:var(--disp);font-weight:600;font-size:13px;
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:7px 14px;border-radius:20px;text-decoration:none;
+    transition:all .15s ease;white-space:nowrap;
+  }
+  .kofi-btn:hover{border-color:var(--speed);color:var(--speed);}
+  @media (max-width: 700px){ .topbar-right{display:none;} }
+
+  /* ---------- layout ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:74px 1fr 340px;
+    gap:0;
+    min-height:calc(100vh - 61px);
+  }
+  @media (max-width: 980px){
+    .app{grid-template-columns:1fr;}
+    .rail{flex-direction:row;width:100%;justify-content:space-around;padding:8px 4px;}
+    .rail .step-num{display:none;}
+  }
+
+  /* ---------- left rail ---------- */
+  .rail{
+    border-right:1px solid var(--border-soft);
+    display:flex;flex-direction:column;align-items:center;
+    padding:24px 0;gap:6px;
+  }
+  .step-btn{
+    width:52px;height:64px;border-radius:var(--radius);
+    background:transparent;border:1px solid transparent;
+    color:var(--text-faint);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;
+    transition:all .15s ease;position:relative;
+  }
+  .step-btn .step-num{
+    font-family:var(--disp);font-weight:700;font-size:16px;color:var(--text-faint);
+  }
+  .step-btn.active{
+    background:var(--panel-2);border-color:var(--border);color:var(--speed);
+  }
+  .step-btn.active .step-num{color:var(--speed);}
+  .step-btn.done .step-num::after{content:'';}
+  .step-btn:not(.active):hover{background:rgba(255,255,255,0.03);color:var(--text-muted);}
+  .rail-line{width:1px;height:14px;background:var(--border);margin:0 auto;}
+
+  /* ---------- center stage ---------- */
+  .stage{
+    padding:28px;display:flex;flex-direction:column;gap:16px;align-items:center;
+    justify-content:flex-start;
+    border-right:1px solid var(--border-soft);
+    overflow:auto;
+  }
+  .canvas-wrap{
+    width:100%;max-width:960px;
+    background-image:
+      linear-gradient(45deg, #1c1c1c 25%, transparent 25%),
+      linear-gradient(-45deg, #1c1c1c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1c1c1c 75%),
+      linear-gradient(-45deg, transparent 75%, #1c1c1c 75%);
+    background-size:20px 20px;
+    background-position:0 0, 0 10px, 10px -10px, -10px 0px;
+    background-color:#111;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    position:relative;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+  .canvas-wrap canvas{
+    display:block;width:100%;height:auto;
+  }
+  .stage-empty{
+    width:100%;max-width:960px;aspect-ratio:16/9;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    border:1px dashed var(--border);border-radius:var(--radius);
+    color:var(--text-faint);font-family:var(--mono);font-size:12px;letter-spacing:0.5px;
+    background:var(--panel);
+  }
+  .stage-empty svg{opacity:0.5;}
+
+  .hero-mark{
+    font-family:var(--disp);font-weight:700;font-size:38px;letter-spacing:1.5px;color:var(--text);
+  }
+  .hero-mark span{color:var(--speed);}
+  .hero-tagline{
+    max-width:440px;text-align:center;font-size:14px;line-height:1.6;color:var(--text-muted);
+  }
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+  .hero-chip{
+    display:flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:11px;letter-spacing:0.4px;color:var(--text-muted);
+    background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:6px 14px;
+  }
+  .hero-chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .hero-sub{
+    font-family:var(--mono);font-size:11px;color:var(--text-faint);letter-spacing:0.5px;margin-top:4px;
+  }
+
+  .transport{
+    width:100%;max-width:960px;
+    background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius);
+    padding:12px 16px;display:flex;align-items:center;gap:14px;
+  }
+  .play-btn{
+    width:34px;height:34px;border-radius:50%;background:var(--panel-2);
+    border:1px solid var(--border);color:var(--speed);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .play-btn:hover{border-color:var(--speed);}
+  .transport input[type=range]{flex:1;}
+  .transport .tc{
+    font-family:var(--mono);font-size:12px;color:var(--text-muted);white-space:nowrap;
+  }
+  .transport .tc b{color:var(--text);}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;height:4px;background:var(--border);
+    border-radius:2px;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+    background:var(--speed);cursor:pointer;border:2px solid #04140B;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px;height:13px;border-radius:50%;background:var(--speed);cursor:pointer;border:2px solid #04140B;
+  }
+
+  .drop-target{
+    width:100%;max-width:960px;
+  }
+
+  /* ---------- right panel ---------- */
+  .panel{padding:24px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;}
+  .panel-title{
+    font-family:var(--disp);font-weight:700;font-size:18px;letter-spacing:0.5px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel-eyebrow{
+    font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--text-faint);
+    text-transform:uppercase;
+  }
+  .panel-desc{font-size:12.5px;color:var(--text-muted);line-height:1.5;}
+
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{
+    font-family:var(--mono);font-size:10.5px;color:var(--text-muted);
+    letter-spacing:0.8px;text-transform:uppercase;display:flex;justify-content:space-between;
+  }
+  select, .fileinput, input[type=text], input[type=number]{
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:9px 10px;border-radius:var(--radius);font-family:var(--body);font-size:13px;
+    outline:none;width:100%;
+  }
+  select:focus, input:focus{border-color:var(--speed);}
+
+  .dropzone{
+    border:1.5px dashed var(--border);border-radius:var(--radius);
+    padding:28px 16px;text-align:center;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--speed);background:rgba(76,255,158,0.04);}
+  .dropzone .dz-title{font-family:var(--disp);font-weight:600;font-size:15px;margin-bottom:4px;}
+  .dropzone .dz-sub{font-family:var(--mono);font-size:11px;color:var(--text-faint);}
+  .file-chip{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);
+    padding:10px 12px;font-family:var(--mono);font-size:11.5px;color:var(--text-muted);
+  }
+  .file-chip b{color:var(--text);font-weight:500;}
+  .file-chip button{background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:16px;line-height:1;}
+  .file-chip button:hover{color:var(--danger);}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  .swatch-row{display:flex;align-items:center;gap:10px;}
+  input[type=color]{
+    -webkit-appearance:none;width:34px;height:34px;border:1px solid var(--border);
+    border-radius:var(--radius);background:none;padding:0;cursor:pointer;flex-shrink:0;
+  }
+  input[type=color]::-webkit-color-swatch-wrapper{padding:2px;}
+  input[type=color]::-webkit-color-swatch{border:none;border-radius:2px;}
+
+  .toggle-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 12px;background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);
+  }
+  .toggle-row .t-label{font-size:12.5px;color:var(--text);display:flex;align-items:center;gap:8px;}
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .switch{position:relative;width:36px;height:20px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider-tog{
+    position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:20px;transition:.15s;
+  }
+  .slider-tog::before{
+    content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;
+    background:var(--text-faint);border-radius:50%;transition:.15s;
+  }
+  .switch input:checked + .slider-tog{background:rgba(76,255,158,0.25);}
+  .switch input:checked + .slider-tog::before{transform:translateX(16px);background:var(--speed);}
+
+  .btn{
+    font-family:var(--disp);font-weight:600;font-size:14px;letter-spacing:0.4px;
+    padding:12px 16px;border-radius:var(--radius);border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);cursor:pointer;text-align:center;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn:hover{border-color:var(--text-muted);}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-primary{
+    background:var(--speed);color:#04140B;border-color:var(--speed);
+  }
+  .btn-primary:hover{background:#5FFFAE;}
+  .btn-ghost{background:transparent;}
+
+  .nav-buttons{display:flex;gap:10px;margin-top:auto;padding-top:8px;}
+  .nav-buttons .btn{flex:1;}
+
+  .divider{height:1px;background:var(--border-soft);margin:2px 0;}
+
+  .warn-box{
+    font-size:11.5px;line-height:1.5;color:var(--text-muted);
+    background:rgba(255,178,56,0.06);border:1px solid rgba(255,178,56,0.25);
+    border-radius:var(--radius);padding:10px 12px;
+  }
+  .warn-box b{color:var(--alt);}
+
+  .progress-wrap{
+    width:100%;height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden;border:1px solid var(--border);
+  }
+  .progress-bar{height:100%;background:var(--speed);width:0%;transition:width .1s linear;}
+
+  .col-select-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;}
+
+  a.download-link{color:var(--speed);font-family:var(--mono);font-size:12px;text-decoration:underline;}
+
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+  .site-footer{
+    display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;
+    padding:14px 24px;border-top:1px solid var(--border-soft);
+    font-family:var(--mono);font-size:11px;color:var(--text-faint);text-align:center;
+  }
+  .site-footer a{color:var(--text-faint);text-decoration:underline;text-underline-offset:2px;}
+  .site-footer a:hover{color:var(--speed);}
+  .footer-support{color:var(--text-faint);}
+
+  .unit-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .unit-toggle{display:flex;background:var(--panel-2);border:1px solid var(--border);border-radius:20px;padding:2px;gap:2px;}
+  .unit-opt{
+    border:none;background:transparent;color:var(--text-faint);cursor:pointer;
+    font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:0.5px;
+    padding:4px 11px;border-radius:16px;transition:all .15s ease;
+  }
+  .unit-opt.active{background:var(--speed);color:#04140B;}
+  .unit-opt:not(.active):hover{color:var(--text-muted);}
+
+  .style-picker{
+    display:flex;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;
+    padding:2px;gap:2px;margin:6px 0 4px;
+  }
+  .style-opt{
+    flex:1;border:none;background:transparent;color:var(--text-faint);cursor:pointer;
+    font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:0.3px;
+    padding:7px 4px;border-radius:6px;transition:all .15s ease;
+  }
+  .style-opt.active{background:var(--panel);color:var(--text);box-shadow:0 0 0 1px var(--border);}
+  .style-opt:not(.active):hover{color:var(--text-muted);}
+
+  .diag-text{
+    font-family:var(--mono);font-size:10.5px;color:var(--text-faint);line-height:1.5;
+    margin-top:6px;min-height:14px;
+  }
+
+  details#advancedMapping{
+    border:1px solid var(--border-soft);border-radius:var(--radius);
+    padding:2px 14px;background:rgba(255,255,255,0.015);
+  }
+  details#advancedMapping summary{
+    cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:0.8px;
+    text-transform:uppercase;color:var(--text-muted);padding:12px 0;list-style:none;
+    display:flex;align-items:center;gap:6px;
+  }
+  details#advancedMapping summary::-webkit-details-marker{display:none;}
+  details#advancedMapping summary::before{content:'▸';color:var(--text-faint);font-size:10px;}
+  details#advancedMapping[open] summary::before{content:'▾';}
+  details#advancedMapping[open] summary{border-bottom:1px solid var(--border-soft);}
+  details#advancedMapping .field{margin-top:14px;}
+  details#advancedMapping > *:last-child{margin-bottom:14px;}
+
+  .tabbar{
+    display:flex; gap:2px; padding:0 28px; border-bottom:1px solid var(--border-soft);
+    background:var(--panel);
+  }
+  .tab-btn{
+    background:transparent; border:none; border-bottom:2px solid transparent;
+    color:var(--text-faint); font-family:var(--disp); font-weight:600; font-size:14.5px;
+    padding:14px 18px; cursor:pointer; transition:all .15s ease;
+  }
+  .tab-btn:hover{color:var(--text-muted);}
+  .tab-btn.active{color:var(--speed); border-bottom-color:var(--speed);}
+
+  .diag-app{ padding:28px; max-width:1200px; margin:0 auto; }
+  .diag-empty{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    padding:80px 20px; text-align:center;
+  }
+  .diag-empty .hero-tagline{ max-width:420px; }
+
+  .diag-top{ display:grid; grid-template-columns:280px 1fr; gap:18px; margin-bottom:24px; }
+  @media (max-width: 800px){ .diag-top{ grid-template-columns:1fr; } }
+
+  .health-card{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:20px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center;
+  }
+  .health-score-ring{ position:relative; width:120px; height:120px; }
+  .health-score-ring svg{ transform:scaleX(-1); }
+  .health-score-num{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--disp); font-weight:700; font-size:32px; color:var(--text);
+  }
+  .health-desc{ font-size:12.5px; color:var(--text-muted); line-height:1.5; }
+
+  .alerts-card{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:20px; display:flex; flex-direction:column; gap:10px;
+  }
+  .alerts-list{ display:flex; flex-direction:column; gap:8px; }
+  .alert-item{
+    display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:var(--radius);
+    font-size:12.5px; line-height:1.5; border:1px solid var(--border);
+  }
+  .alert-item .dot{ width:8px; height:8px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+  .alert-item.critical{ background:rgba(255,92,106,0.06); border-color:rgba(255,92,106,0.3); }
+  .alert-item.critical .dot{ background:var(--danger); }
+  .alert-item.warning{ background:rgba(255,178,56,0.06); border-color:rgba(255,178,56,0.3); }
+  .alert-item.warning .dot{ background:var(--alt); }
+  .alert-item.info{ background:rgba(76,255,158,0.06); border-color:rgba(76,255,158,0.25); }
+  .alert-item.info .dot{ background:var(--speed); }
+
+  .recs-card{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:20px; margin-bottom:24px; display:flex; flex-direction:column; gap:10px;
+  }
+  .recs-list{ display:flex; flex-direction:column; gap:8px; }
+  .rec-item{
+    display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:var(--radius);
+    font-size:12.5px; line-height:1.5; border:1px solid var(--border);
+    background:rgba(79,211,255,0.05); border-color:rgba(79,211,255,0.22);
+  }
+  .rec-item .rec-icon{ color:var(--stick); flex-shrink:0; font-family:var(--mono); font-size:13px; line-height:1.4; }
+
+  .diag-chart-block{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:20px; margin-bottom:20px;
+  }
+  .diag-chart-header{ margin-bottom:12px; }
+  .chart-wrap{ position:relative; height:280px; }
+  @media (max-width: 700px){ .chart-wrap{ height:220px; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark" id="brandHome" role="button" tabindex="0">GHOST<span>LINE</span></div>
+    <div class="brand-sub" data-i18n="brandSub">Overlay telemetria · alpha channel</div>
+  </div>
+  <div class="topbar-right-group">
+    <div class="unit-toggle" id="langToggle">
+      <button type="button" class="unit-opt active" data-val="it">IT</button>
+      <button type="button" class="unit-opt" data-val="en">EN</button>
+    </div>
+    <a href="https://ko-fi.com/" target="_blank" rel="noopener" class="kofi-btn" data-i18n="kofi">☕ Offrimi un caffè</a>
+    <div class="topbar-right"><span data-i18n="outputFormat">FORMATO OUTPUT</span> · <b data-i18n="outputFormatValue">WebM VP9 trasparente</b></div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <button class="tab-btn active" id="tabBtnOverlay" data-i18n="tabOverlay">Overlay Video</button>
+  <button class="tab-btn" id="tabBtnDiag" data-i18n="tabDiag">Diagnostica &amp; Analisi Volo</button>
+</div>
+
+<div class="app" id="tabOverlay">
+
+  <!-- LEFT RAIL -->
+  <div class="rail" id="rail">
+    <button class="step-btn active" data-step="1"><span class="step-num">01</span><span data-i18n="railLoad">CARICA</span></button>
+    <div class="rail-line"></div>
+    <button class="step-btn" data-step="2"><span class="step-num">02</span><span data-i18n="railMap">MAPPA</span></button>
+    <div class="rail-line"></div>
+    <button class="step-btn" data-step="3"><span class="step-num">03</span><span data-i18n="railStyle">STILE</span></button>
+    <div class="rail-line"></div>
+    <button class="step-btn" data-step="4"><span class="step-num">04</span><span data-i18n="railExport">ESPORTA</span></button>
+  </div>
+
+  <!-- CENTER STAGE -->
+  <div class="stage">
+    <div id="stageEmpty" class="stage-empty">
+      <div class="hero-mark">GHOST<span>LINE</span></div>
+      <div class="hero-tagline" data-i18n="heroTagline">Trasforma il log di telemetria del tuo drone in un overlay video trasparente — velocità, altezza e movimento degli stick, pronto da sovrapporre alle riprese. Gratis, tutto dentro il browser.</div>
+      <div class="hero-chips">
+        <span class="hero-chip"><span class="dot" style="background:var(--speed)"></span><span data-i18n="heroSpeed">Velocità</span></span>
+        <span class="hero-chip"><span class="dot" style="background:var(--alt)"></span><span data-i18n="heroAlt">Altezza</span></span>
+        <span class="hero-chip"><span class="dot" style="background:var(--stick)"></span><span data-i18n="heroStick">Movimento joystick</span></span>
+      </div>
+      <div class="hero-sub" data-i18n="heroSub">Carica un CSV qui a destra per iniziare →</div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap" style="display:none;">
+      <canvas id="hudCanvas" width="1920" height="1080"></canvas>
+    </div>
+    <div class="transport" id="transport" style="display:none;">
+      <button class="play-btn" id="playBtn">
+        <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <div class="tc"><b id="tcCurrent">00:00.0</b> / <span id="tcTotal">00:00.0</span></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel" id="panel">
+
+    <!-- STEP 1 -->
+    <div class="step-content" data-step="1">
+      <div>
+        <div class="panel-eyebrow" data-i18n="step1Eyebrow">Passo 01</div>
+        <div class="panel-title" data-i18n="step1Title">Carica il log</div>
+        <div class="panel-desc" data-i18n="step1Desc">Seleziona il file .csv esportato dal tuo drone o dalla blackbox del flight controller. Rimane tutto nel tuo browser: nulla viene caricato altrove.</div>
+      </div>
+      <div id="dropzone" class="dropzone">
+        <div class="dz-title" data-i18n="dzTitle">Trascina qui il CSV</div>
+        <div class="dz-sub" data-i18n="dzSub">oppure clicca per selezionarlo</div>
+        <input type="file" id="fileInput" accept=".csv" style="display:none;">
+      </div>
+      <div id="fileChip" style="display:none;"></div>
+      <div class="nav-buttons">
+        <button class="btn btn-primary" id="toStep2" disabled data-i18n="toStep2">Continua → Mappa dati</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-content" data-step="2" style="display:none;">
+      <div>
+        <div class="panel-eyebrow" data-i18n="step2Eyebrow">Passo 02</div>
+        <div class="panel-title" data-i18n="step2Title">Mappa i dati</div>
+        <div class="panel-desc" data-i18n="step2Desc">Cambia le opzioni in base a cosa ti serve — l'anteprima si aggiorna subito.</div>
+      </div>
+
+      <div class="field">
+        <div class="unit-row">
+          <label style="margin:0;" data-i18n="labelSpeed">Velocità</label>
+          <div class="unit-toggle" id="speedUnitToggle">
+            <button type="button" class="unit-opt active" data-val="kmh">KM/H</button>
+            <button type="button" class="unit-opt" data-val="mph">MPH</button>
+          </div>
+        </div>
+        <select id="mapSpeed"></select>
+      </div>
+
+      <div class="field">
+        <div class="unit-row">
+          <label style="margin:0;" data-i18n="labelAlt">Altezza</label>
+          <div class="unit-toggle" id="altUnitToggle">
+            <button type="button" class="unit-opt active" data-val="m">M</button>
+            <button type="button" class="unit-opt" data-val="ft">FT</button>
+          </div>
+        </div>
+        <select id="mapAlt"></select>
+      </div>
+
+      <div class="toggle-row">
+        <div class="t-label"><span class="dot" style="background:var(--stick)"></span><span data-i18n="labelStick">Movimento joystick</span></div>
+        <label class="switch"><input type="checkbox" id="stickEnabled" checked><span class="slider-tog"></span></label>
+      </div>
+      <div id="stickDiag" class="diag-text" style="padding:0 2px;"></div>
+
+      <details id="advancedMapping">
+        <summary data-i18n="advanced">Impostazioni avanzate</summary>
+        <div class="field" style="margin-top:14px;">
+          <label style="display:flex;align-items:center;justify-content:space-between;">
+            <span data-i18n="showAllCols">Mostra tutte le colonne del CSV</span>
+            <label class="switch"><input type="checkbox" id="showAllCols"><span class="slider-tog"></span></label>
+          </label>
+        </div>
+        <div class="field">
+          <label data-i18n="timeCol">Colonna tempo</label>
+          <select id="mapTime"></select>
+        </div>
+        <div class="divider"></div>
+        <div class="panel-eyebrow" style="margin-bottom:2px;" data-i18n="stickChannels">Canali stick, uno per uno</div>
+        <div class="col-select-row">
+          <div class="field"><label>Roll</label><select id="mapRoll"></select></div>
+          <div class="field"><label>Pitch</label><select id="mapPitch"></select></div>
+        </div>
+        <div class="col-select-row">
+          <div class="field"><label>Throttle</label><select id="mapThrottle"></select></div>
+          <div class="field"><label>Yaw</label><select id="mapYaw"></select></div>
+        </div>
+      </details>
+
+      <div class="nav-buttons">
+        <button class="btn" id="toStep1b" data-i18n="back">← Indietro</button>
+        <button class="btn btn-primary" id="toStep3" data-i18n="toStep3">Continua → Stile</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-content" data-step="3" style="display:none;">
+      <div>
+        <div class="panel-eyebrow" data-i18n="step3Eyebrow">Passo 03</div>
+        <div class="panel-title" data-i18n="step3Title">Aspetto dell'HUD</div>
+        <div class="panel-desc" data-i18n="step3Desc">Attiva solo gli elementi che ti servono e scegli i colori dell'overlay.</div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="t-label"><span class="dot" style="background:var(--speed)"></span><span data-i18n="toggleSpeed">Tachimetro velocità</span></div>
+        <label class="switch"><input type="checkbox" id="toggleSpeed" checked><span class="slider-tog"></span></label>
+      </div>
+      <div class="style-picker" id="speedStylePicker">
+        <button type="button" class="style-opt active" data-val="tape" data-i18n="styleTape">Tape</button>
+        <button type="button" class="style-opt" data-val="digital" data-i18n="styleDigital">Digitale</button>
+        <button type="button" class="style-opt" data-val="gauge" data-i18n="styleGauge">Analogico</button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="t-label"><span class="dot" style="background:var(--alt)"></span><span data-i18n="toggleAlt">Altimetro</span></div>
+        <label class="switch"><input type="checkbox" id="toggleAlt" checked><span class="slider-tog"></span></label>
+      </div>
+      <div class="style-picker" id="altStylePicker">
+        <button type="button" class="style-opt active" data-val="tape" data-i18n="styleTape">Tape</button>
+        <button type="button" class="style-opt" data-val="digital" data-i18n="styleDigital">Digitale</button>
+        <button type="button" class="style-opt" data-val="gauge" data-i18n="styleGauge">Analogico</button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="t-label"><span class="dot" style="background:var(--stick)"></span><span data-i18n="toggleStick">Stick radiocomando</span></div>
+        <label class="switch"><input type="checkbox" id="toggleStick" checked><span class="slider-tog"></span></label>
+      </div>
+      <div class="style-picker" id="stickStylePicker">
+        <button type="button" class="style-opt active" data-val="box" data-i18n="styleBox">Quadrato</button>
+        <button type="button" class="style-opt" data-val="circle" data-i18n="styleCircle">Cerchio</button>
+        <button type="button" class="style-opt" data-val="bars" data-i18n="styleBars">Barre</button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="t-label"><span class="dot" style="background:var(--text-muted)"></span><span data-i18n="toggleCorners">Cornice angoli</span></div>
+        <label class="switch"><input type="checkbox" id="toggleCorners" checked><span class="slider-tog"></span></label>
+      </div>
+
+      <div class="divider"></div>
+      <div class="grid2">
+        <div class="field">
+          <label data-i18n="colorSpeed">Colore velocità</label>
+          <div class="swatch-row"><input type="color" id="colorSpeed" value="#4cff9e"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="colorAlt">Colore altitudine</label>
+          <div class="swatch-row"><input type="color" id="colorAlt" value="#ffb238"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="colorStick">Colore stick</label>
+        <div class="swatch-row"><input type="color" id="colorStick" value="#4fd3ff"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="field">
+        <label><span data-i18n="hudScale">Scala HUD</span> <span id="scaleVal">100%</span></label>
+        <input type="range" id="hudScale" min="60" max="160" value="100">
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn" id="toStep2b" data-i18n="back">← Indietro</button>
+        <button class="btn btn-primary" id="toStep4" data-i18n="toStep4">Continua → Esporta</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step-content" data-step="4" style="display:none;">
+      <div>
+        <div class="panel-eyebrow" data-i18n="step4Eyebrow">Passo 04</div>
+        <div class="panel-title" data-i18n="step4Title">Esporta il video</div>
+        <div class="panel-desc" data-i18n="step4Desc">Genera il file trasparente da sovrapporre alla tua ripresa in fase di montaggio.</div>
+      </div>
+      <div class="field">
+        <label style="display:flex;align-items:center;justify-content:space-between;">
+          <span data-i18n="trimLabel">Segmento da esportare</span>
+          <a href="#" id="trimReset" style="font-family:var(--mono);font-size:10.5px;color:var(--text-faint);text-decoration:underline;" data-i18n="trimResetLink">usa tutto il video</a>
+        </label>
+        <div class="grid2">
+          <div class="field">
+            <label data-i18n="trimStart">Inizio (mm:ss)</label>
+            <input type="text" id="trimStart" value="00:00">
+          </div>
+          <div class="field">
+            <label data-i18n="trimEnd">Fine (mm:ss)</label>
+            <input type="text" id="trimEnd" value="00:00">
+          </div>
+        </div>
+        <div id="trimInfo" class="diag-text"></div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label data-i18n="resolution">Risoluzione</label>
+          <select id="exportRes">
+            <option value="1280x720">1280 × 720</option>
+            <option value="1920x1080" selected>1920 × 1080</option>
+            <option value="3840x2160">3840 × 2160</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="fps">Fotogrammi/sec</label>
+          <select id="exportFps">
+            <option value="24">24</option>
+            <option value="30" selected>30</option>
+            <option value="60">60</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="exportBtn" data-i18n="genBtn">Genera video ●</button>
+      <div id="exportProgressWrap" style="display:none;">
+        <div class="progress-wrap"><div class="progress-bar" id="exportProgressBar"></div></div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text-faint);margin-top:6px;" id="exportProgressText">Registrazione 0%</div>
+      </div>
+      <div id="exportDone" style="display:none;"></div>
+      <div class="nav-buttons">
+        <button class="btn" id="toStep3b" data-i18n="back">← Indietro</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="diag-app" id="tabDiag" style="display:none;">
+
+  <div id="diagEmpty" class="diag-empty">
+    <div class="hero-mark" style="font-size:28px;">GHOST<span>LINE</span></div>
+    <div class="hero-tagline" data-i18n="diagEmptyText">Carica un file CSV di telemetria nel tab "Overlay Video" — questa scheda analizzerà automaticamente lo stesso volo.</div>
+    <button class="btn btn-primary" id="diagGoToUpload" data-i18n="diagGoUpload">Vai a Overlay Video</button>
+  </div>
+
+  <div id="diagContent" style="display:none;">
+
+    <div class="diag-top">
+      <div class="health-card">
+        <div class="health-score-ring" id="healthRing">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+            <circle id="healthRingArc" cx="60" cy="60" r="52" fill="none" stroke="#4CFF9E" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="health-score-num" id="healthScoreNum">--</div>
+        </div>
+        <div class="health-label">
+          <div class="panel-eyebrow" data-i18n="healthEyebrow">Health Score</div>
+          <div class="health-desc" id="healthDesc" data-i18n="healthDescDefault">Carica un log per vedere il punteggio di salute del volo.</div>
+        </div>
+      </div>
+      <div class="alerts-card">
+        <div class="panel-eyebrow" data-i18n="alertsEyebrow">Avvisi rilevati</div>
+        <div id="alertsList" class="alerts-list"></div>
+      </div>
+    </div>
+
+    <div class="recs-card">
+      <div class="panel-eyebrow" data-i18n="recsEyebrow">Consigli per il prossimo volo</div>
+      <div id="recsList" class="recs-list"></div>
+    </div>
+
+    <div class="diag-chart-block">
+      <div class="diag-chart-header">
+        <div>
+          <div class="panel-title" style="font-size:16px;" data-i18n="battChartTitle">Batteria &amp; Tensione</div>
+          <div class="panel-desc" id="battSummary"></div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="battChart"></canvas></div>
+    </div>
+
+    <div class="diag-chart-block">
+      <div class="diag-chart-header">
+        <div>
+          <div class="panel-title" style="font-size:16px;" data-i18n="windChartTitle">Vento in quota (stimato)</div>
+          <div class="panel-desc" id="windSummary"></div>
+        </div>
+      </div>
+      <div class="warn-box" data-i18n="windDisclaimer">Stima approssimativa basata sull'inclinazione del drone, non una misura diretta: utile come indicazione, non come dato meteorologico preciso.</div>
+      <div class="chart-wrap"><canvas id="windChart"></canvas></div>
+    </div>
+
+    <div class="diag-chart-block">
+      <div class="diag-chart-header">
+        <div>
+          <div class="panel-title" style="font-size:16px;" data-i18n="motorChartTitle">Bilanciamento motori</div>
+          <div class="panel-desc" id="motorSummary"></div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="motorChart"></canvas></div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <span>© <span id="footerYear"></span> <span data-i18n="footerText">GHOSTLINE — progetto gratuito, i tuoi dati restano nel browser e non vengono mai caricati altrove.</span></span>
+</footer>
+
+<script>
+(function(){
+  // ---------------- state ----------------
+  let rawRows = [];
+  let headers = [];
+  let series = null;      // {t:[...], speed:[...], alt:[...], roll:[...], pitch:[...], throttle:[...], yaw:[...]}
+  let duration = 0;
+  let mapping = { time:null, speed:null, alt:null, roll:null, pitch:null, throttle:null, yaw:null };
+  let ranges = {};        // min/max per mapped field for stick normalization
+  let playing = false;
+  let currentTime = 0;
+  let exportStart = 0, exportEnd = 0;
+  let trimInitialized = false;
+  let rafId = null;
+  let lastFrameWall = 0;
+  let isExporting = false;
+
+  const style = {
+    showSpeed:true, showAlt:true, showStick:true, showCorners:true,
+    colorSpeed:'#4cff9e', colorAlt:'#ffb238', colorStick:'#4fd3ff',
+    scale:1.0,
+    speedDisplayUnit:'kmh',  // 'kmh' | 'mph' — values are always stored internally as km/h
+    altDisplayUnit:'m',      // 'm' | 'ft'     — values are always stored internally as meters
+    speedStyle:'tape',       // 'tape' | 'digital' | 'gauge'
+    altStyle:'tape',         // 'tape' | 'digital' | 'gauge'
+    stickStyle:'box'         // 'box' | 'circle' | 'bars'
+  };
+  let stickEnabled = true;
+  let showAllCols = false;
+  let lastFileName = null; // remembered so the file chip can be re-rendered in the new language
+
+  // ---------------- i18n ----------------
+  let LANG = 'it';
+  const I18N = {
+    it: {
+      brandSub:'Overlay telemetria · alpha channel',
+      kofi:'☕ Offrimi un caffè',
+      outputFormat:'FORMATO OUTPUT', outputFormatValue:'WebM VP9 trasparente',
+      railLoad:'CARICA', railMap:'MAPPA', railStyle:'STILE', railExport:'ESPORTA',
+      heroTagline:'Trasforma il log di telemetria del tuo drone in un overlay video trasparente — velocità, altezza e movimento degli stick, pronto da sovrapporre alle riprese. Gratis, tutto dentro il browser.',
+      heroSpeed:'Velocità', heroAlt:'Altezza', heroStick:'Movimento joystick',
+      heroSub:'Carica un CSV qui a destra per iniziare →',
+      step1Eyebrow:'Passo 01', step1Title:'Carica il log',
+      step1Desc:'Seleziona il file .csv esportato dal tuo drone o dalla blackbox del flight controller. Rimane tutto nel tuo browser: nulla viene caricato altrove.',
+      dzTitle:'Trascina qui il CSV', dzSub:'oppure clicca per selezionarlo',
+      fileInfo:(rows,cols)=>`${rows} righe · ${cols} colonne`,
+      toStep2:'Continua → Mappa dati',
+      step2Eyebrow:'Passo 02', step2Title:'Mappa i dati',
+      step2Desc:'Cambia le opzioni in base a cosa ti serve — l\'anteprima si aggiorna subito.',
+      labelSpeed:'Velocità', labelAlt:'Altezza', labelStick:'Movimento joystick',
+      stickFound:(n,names)=>`${n}/4 canali rilevati (${names})`,
+      stickNotFound:'Nessun canale stick trovato in questo file.',
+      advanced:'Impostazioni avanzate',
+      showAllCols:'Mostra tutte le colonne del CSV',
+      timeCol:'Colonna tempo',
+      stickChannels:'Canali stick, uno per uno',
+      back:'← Indietro',
+      toStep3:'Continua → Stile',
+      none:'— nessuno —',
+      step3Eyebrow:'Passo 03', step3Title:'Aspetto dell\'HUD',
+      step3Desc:'Attiva solo gli elementi che ti servono e scegli i colori dell\'overlay.',
+      toggleSpeed:'Tachimetro velocità', toggleAlt:'Altimetro', toggleStick:'Stick radiocomando', toggleCorners:'Cornice angoli',
+      colorSpeed:'Colore velocità', colorAlt:'Colore altitudine', colorStick:'Colore stick',
+      styleTape:'Tape', styleDigital:'Digitale', styleGauge:'Analogico',
+      styleBox:'Quadrato', styleCircle:'Cerchio', styleBars:'Barre',
+      hudScale:'Scala HUD',
+      toStep4:'Continua → Esporta',
+      step4Eyebrow:'Passo 04', step4Title:'Esporta il video',
+      step4Desc:'Genera il file trasparente da sovrapporre alla tua ripresa in fase di montaggio.',
+      resolution:'Risoluzione', fps:'Fotogrammi/sec',
+      trimLabel:'Segmento da esportare', trimResetLink:'usa tutto il video',
+      trimStart:'Inizio (mm:ss)', trimEnd:'Fine (mm:ss)',
+      trimInfo:(secs)=>`Durata selezionata: ${secs}s — in modalità compatibile l'attesa sarà di circa ${secs}s.`,
+      trimInvalid:'Intervallo non valido: controlla i formati mm:ss e che l\'inizio sia prima della fine.',
+      genBtn:'Genera video ●', genBtnBusy:'Generazione in corso…',
+      progGen:'Generazione', progRec:'Registrazione', progDone:'Completato',
+      downloadLink:'↓ Scarica ghostline-overlay.webm',
+      exportFailed:'Esportazione fallita',
+      errDuration0:'la durata del log risulta 0 secondi. Controlla la mappatura della colonna tempo nel passo 02.',
+      errNoCanvasRec:'questo browser non supporta la registrazione da canvas. Prova con Chrome o Edge aggiornati.',
+      errUnknown:'errore sconosciuto durante la generazione.',
+      errCodecUnsupported:'codec veloce non supportato con questa configurazione',
+      errNoEncoderOutput:'nessun dato prodotto dal codificatore veloce',
+      errNoWebmFormat:'nessun formato WebM supportato da questo browser.',
+      errNoTrack:'impossibile creare una traccia video dal canvas.',
+      errRecorder:(m)=>`errore del registratore: ${m}`,
+      errNoFrames:'nessun fotogramma catturato dal canvas.',
+      errEmptyFile:'il file generato risulta vuoto (0 byte).',
+      footerText:'GHOSTLINE — progetto gratuito, i tuoi dati restano nel browser e non vengono mai caricati altrove.',
+      tabOverlay:'Overlay Video', tabDiag:'Diagnostica & Analisi Volo',
+      diagEmptyText:'Carica un file CSV di telemetria nel tab "Overlay Video" — questa scheda analizzerà automaticamente lo stesso volo.',
+      diagGoUpload:'Vai a Overlay Video',
+      healthEyebrow:'Health Score',
+      healthDescDefault:'Carica un log per vedere il punteggio di salute del volo.',
+      healthDescScored:(s)=> s>=80 ? 'Volo senza anomalie rilevanti.' : s>=50 ? 'Rilevate alcune anomalie da controllare.' : 'Rilevate anomalie significative: controlla gli avvisi.',
+      alertsEyebrow:'Avvisi rilevati',
+      battChartTitle:'Batteria & Tensione', windChartTitle:'Vento in quota (stimato)', motorChartTitle:'Bilanciamento motori',
+      windDisclaimer:'Stima approssimativa basata sull\'inclinazione del drone, non una misura diretta: utile come indicazione, non come dato meteorologico preciso.',
+      alertVoltageCritical:(v)=>`Calo di tensione critico: minimo ${v} V/cella sotto sforzo.`,
+      alertVoltageSag:(n)=>`Rilevati ${n} episodi di sag (crollo tensione sotto sforzo).`,
+      alertVoltageIrregular:'La scarica della batteria presenta cali improvvisi, non una pendenza regolare.',
+      alertMotorImbalanceCritical:(m,p)=>`Motore ${m} fortemente sbilanciato (${p}% oltre la media) durante il volo livellato.`,
+      alertMotorImbalance:(m,p)=>`Motore ${m} leggermente sbilanciato (${p}% oltre la media) durante il volo livellato.`,
+      alertMotorSpikes:(n)=>`Rilevati ${n} picchi motore isolati e sproporzionati (possibile rischio desync).`,
+      alertWindHigh:(w)=>`Vento stimato elevato in quota (~${w} km/h).`,
+      alertAllGood:'Nessuna anomalia rilevante rilevata in questo volo.',
+      recsEyebrow:'Consigli per il prossimo volo',
+      recVoltageCriticalLimit:'Hai volato oltre il limite di sicurezza della batteria (sotto 3.2V/cella): pianifica l\'atterraggio quando la tensione scende sotto 3.5V/cella, allungherai la vita della batteria.',
+      recAvoidFullThrottleLowBatt:'Evita affondi di throttle prolungati quando la batteria è già scarica: è il momento in cui la tensione crolla più bruscamente.',
+      recCheckBatteryHealth:'La scarica ha mostrato cali improvvisi anziché una pendenza regolare: potrebbe indicare una batteria che sta invecchiando. Considera di testarne la resistenza interna o sostituirla.',
+      recBatteryGood:'Gestione della batteria nella norma in questo volo: nessuna azione necessaria.',
+      recCheckMotor:(m)=>`Controlla il motore ${m} e la relativa elica prima del prossimo volo: possibile elica danneggiata, motore piegato o cuscinetto usurato.`,
+      recCheckDesync:'Rilevati picchi motore isolati e sproporzionati: controlla i connettori ESC e valuta un aggiornamento firmware per ridurre il rischio di desync.',
+      recMotorsGood:'Nessun segnale di squilibrio nei motori: la meccanica sembra in ordine.',
+      recHighWindCaution:'Le condizioni di vento stimate erano impegnative: nei prossimi voli valuta di rimandare, o vola con più margine di batteria in caso di raffiche forti.',
+      recCalmConditions:'Condizioni di vento stimate calme: buone condizioni per manovre di precisione.',
+      recAllGoodKeepUp:'Nessuna criticità rilevata: questo volo è un buon riferimento per il tuo stile di volo abituale.',
+      slopeRegular:'regolare', slopeIrregular:'con cali improvvisi',
+      battSummaryText:(cells,minv,slope)=>`Pacco stimato: ${cells}S · minimo ${minv} V/cella · scarica ${slope}`,
+      windSummaryText:(avg,max)=>`Media stimata ${avg} km/h · picco ${max} km/h`,
+      motorSummaryImbalance:(m,p)=>`Motore ${m} sbilanciato del ${p}% rispetto agli altri`,
+      motorSummaryOk:'Nessuno sbilanciamento significativo rilevato',
+    },
+    en: {
+      brandSub:'Flight telemetry overlay · alpha channel',
+      kofi:'☕ Buy me a coffee',
+      outputFormat:'OUTPUT FORMAT', outputFormatValue:'WebM VP9 transparent',
+      railLoad:'UPLOAD', railMap:'MAP', railStyle:'STYLE', railExport:'EXPORT',
+      heroTagline:'Turn your drone\'s telemetry log into a transparent video overlay — speed, altitude and stick movement, ready to drop over your footage. Free, all inside your browser.',
+      heroSpeed:'Speed', heroAlt:'Altitude', heroStick:'Stick movement',
+      heroSub:'Upload a CSV on the right to get started →',
+      step1Eyebrow:'Step 01', step1Title:'Upload your log',
+      step1Desc:'Select the .csv file exported from your drone or flight controller blackbox. Everything stays in your browser: nothing is uploaded anywhere.',
+      dzTitle:'Drop your CSV here', dzSub:'or click to browse',
+      fileInfo:(rows,cols)=>`${rows} rows · ${cols} columns`,
+      toStep2:'Continue → Map data',
+      step2Eyebrow:'Step 02', step2Title:'Map the data',
+      step2Desc:'Change the options for whatever you need — the preview updates instantly.',
+      labelSpeed:'Speed', labelAlt:'Altitude', labelStick:'Stick movement',
+      stickFound:(n,names)=>`${n}/4 channels detected (${names})`,
+      stickNotFound:'No stick channel found in this file.',
+      advanced:'Advanced settings',
+      showAllCols:'Show all CSV columns',
+      timeCol:'Time column',
+      stickChannels:'Stick channels, one by one',
+      back:'← Back',
+      toStep3:'Continue → Style',
+      none:'— none —',
+      step3Eyebrow:'Step 03', step3Title:'HUD appearance',
+      step3Desc:'Turn on only the elements you need and pick the overlay colors.',
+      toggleSpeed:'Speed tape', toggleAlt:'Altitude tape', toggleStick:'RC stick indicator', toggleCorners:'Corner frame',
+      colorSpeed:'Speed color', colorAlt:'Altitude color', colorStick:'Stick color',
+      styleTape:'Tape', styleDigital:'Digital', styleGauge:'Analog',
+      styleBox:'Square', styleCircle:'Circle', styleBars:'Bars',
+      hudScale:'HUD scale',
+      toStep4:'Continue → Export',
+      step4Eyebrow:'Step 04', step4Title:'Export the video',
+      step4Desc:'Generate the transparent file to drop over your footage while editing.',
+      resolution:'Resolution', fps:'Frame rate',
+      trimLabel:'Segment to export', trimResetLink:'use the whole video',
+      trimStart:'Start (mm:ss)', trimEnd:'End (mm:ss)',
+      trimInfo:(secs)=>`Selected duration: ${secs}s — in compatible mode the wait will be about ${secs}s.`,
+      trimInvalid:'Invalid range: check the mm:ss format and that start comes before end.',
+      genBtn:'Generate video ●', genBtnBusy:'Generating…',
+      progGen:'Generating', progRec:'Recording', progDone:'Done',
+      downloadLink:'↓ Download ghostline-overlay.webm',
+      exportFailed:'Export failed',
+      errDuration0:'the log duration is 0 seconds. Check the time column mapping in step 02.',
+      errNoCanvasRec:'this browser doesn\'t support canvas recording. Try an up to date Chrome or Edge.',
+      errUnknown:'unknown error during generation.',
+      errCodecUnsupported:'fast codec not supported with this configuration',
+      errNoEncoderOutput:'no data produced by the fast encoder',
+      errNoWebmFormat:'no WebM format supported by this browser.',
+      errNoTrack:'could not create a video track from the canvas.',
+      errRecorder:(m)=>`recorder error: ${m}`,
+      errNoFrames:'no frame was captured from the canvas.',
+      errEmptyFile:'the generated file is empty (0 bytes).',
+      footerText:'GHOSTLINE — free tool, your data stays in your browser and is never uploaded anywhere.',
+      tabOverlay:'Video Overlay', tabDiag:'Flight Diagnostics',
+      diagEmptyText:'Upload a telemetry CSV in the "Video Overlay" tab — this tab will automatically analyze the same flight.',
+      diagGoUpload:'Go to Video Overlay',
+      healthEyebrow:'Health Score',
+      healthDescDefault:'Load a log to see the flight health score.',
+      healthDescScored:(s)=> s>=80 ? 'No significant issues detected.' : s>=50 ? 'Some issues detected worth checking.' : 'Significant issues detected: check the alerts.',
+      alertsEyebrow:'Detected alerts',
+      battChartTitle:'Battery & Voltage', windChartTitle:'Estimated wind aloft', motorChartTitle:'Motor balance',
+      windDisclaimer:'Rough estimate based on the drone\'s tilt, not a direct measurement: useful as an indication, not as precise weather data.',
+      alertVoltageCritical:(v)=>`Critical voltage drop: minimum ${v} V/cell under load.`,
+      alertVoltageSag:(n)=>`Detected ${n} sag events (voltage collapse under load).`,
+      alertVoltageIrregular:'Battery discharge shows abrupt drops rather than a steady slope.',
+      alertMotorImbalanceCritical:(m,p)=>`Motor ${m} strongly unbalanced (${p}% above average) during level flight.`,
+      alertMotorImbalance:(m,p)=>`Motor ${m} slightly unbalanced (${p}% above average) during level flight.`,
+      alertMotorSpikes:(n)=>`Detected ${n} isolated, disproportionate motor spikes (possible desync risk).`,
+      alertWindHigh:(w)=>`High estimated wind aloft (~${w} km/h).`,
+      alertAllGood:'No significant issues detected in this flight.',
+      recsEyebrow:'Tips for your next flight',
+      recVoltageCriticalLimit:'You flew past the battery\'s safety limit (below 3.2V/cell): plan to land once voltage drops below 3.5V/cell — it will extend your battery\'s life.',
+      recAvoidFullThrottleLowBatt:'Avoid prolonged high-throttle bursts once the battery is already low: that\'s when voltage collapses most sharply.',
+      recCheckBatteryHealth:'Discharge showed abrupt drops rather than a steady slope: this can indicate an aging battery. Consider testing its internal resistance or replacing it.',
+      recBatteryGood:'Battery management was normal this flight: no action needed.',
+      recCheckMotor:(m)=>`Check motor ${m} and its propeller before the next flight: possibly a damaged prop, bent motor shaft, or worn bearing.`,
+      recCheckDesync:'Detected isolated, disproportionate motor spikes: check the ESC connectors and consider a firmware update to reduce desync risk.',
+      recMotorsGood:'No sign of motor imbalance: the mechanics look fine.',
+      recHighWindCaution:'Estimated wind conditions were challenging: on future flights consider postponing, or fly with more battery margin in gusty conditions.',
+      recCalmConditions:'Estimated wind conditions were calm: good conditions for precision maneuvers.',
+      recAllGoodKeepUp:'No significant issues detected: this flight is a good reference for your usual flying style.',
+      slopeRegular:'steady', slopeIrregular:'with abrupt drops',
+      battSummaryText:(cells,minv,slope)=>`Estimated pack: ${cells}S · minimum ${minv} V/cell · ${slope} discharge`,
+      windSummaryText:(avg,max)=>`Estimated average ${avg} km/h · peak ${max} km/h`,
+      motorSummaryImbalance:(m,p)=>`Motor ${m} unbalanced by ${p}% vs the others`,
+      motorSummaryOk:'No significant imbalance detected',
+    }
+  };
+  function tr(key, ...args){
+    const entry = (I18N[LANG] && I18N[LANG][key] !== undefined) ? I18N[LANG][key] : (I18N.it[key] !== undefined ? I18N.it[key] : key);
+    return typeof entry === 'function' ? entry(...args) : entry;
+  }
+
+  // ---------------- dom refs ----------------
+  const $ = (id)=>document.getElementById(id);
+  const canvas = $('hudCanvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+
+  // ---------------- step navigation ----------------
+  function goStep(n){
+    document.querySelectorAll('.step-content').forEach(el=>{
+      el.style.display = (el.dataset.step == n) ? 'flex' : 'none';
+      el.style.flexDirection = 'column';
+      el.style.gap = '20px';
+    });
+    document.querySelectorAll('.step-btn').forEach(el=>{
+      el.classList.toggle('active', el.dataset.step == n);
+    });
+  }
+  document.querySelectorAll('.step-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>goStep(btn.dataset.step));
+  });
+  $('toStep2').addEventListener('click', ()=>goStep(2));
+  $('toStep1b').addEventListener('click', ()=>goStep(1));
+  $('toStep3').addEventListener('click', ()=>{ applyMapping(); goStep(3); });
+  $('toStep2b').addEventListener('click', ()=>goStep(2));
+  $('toStep4').addEventListener('click', ()=>{ prepareExportPanel(); goStep(4); });
+  $('toStep3b').addEventListener('click', ()=>goStep(3));
+  goStep(1);
+
+  // ---------------- full reset (used by the GHOSTLINE home button) ----------------
+  function resetApp(){
+    pausePlayback();
+    rawRows = []; headers = []; series = null; duration = 0;
+    mapping = { time:null, speed:null, alt:null, roll:null, pitch:null, throttle:null, yaw:null };
+    ranges = {};
+    currentTime = 0;
+    diagProcessed = false;
+    diagMapping.vbat = diagMapping.cellVoltage = diagMapping.current = diagMapping.mah = diagMapping.battTemp = null;
+    diagMapping.attitudePitch = diagMapping.attitudeRoll = diagMapping.heading = null;
+    diagMapping.motor = [null,null,null,null];
+    Object.keys(diagCharts).forEach(k=>{ if(diagCharts[k]){ diagCharts[k].destroy(); diagCharts[k]=null; } });
+    switchTab('overlay');
+    exportStart = 0; exportEnd = 0; trimInitialized = false;
+    $('trimStart').value = '00:00';
+    $('trimEnd').value = '00:00';
+    $('trimInfo').textContent = '';
+    stickEnabled = true;
+    showAllCols = false;
+
+    style.showSpeed = true; style.showAlt = true; style.showStick = true; style.showCorners = true;
+    style.colorSpeed = '#4cff9e'; style.colorAlt = '#ffb238'; style.colorStick = '#4fd3ff';
+    style.scale = 1.0; style.speedDisplayUnit = 'kmh'; style.altDisplayUnit = 'm';
+    style.speedStyle = 'tape'; style.altStyle = 'tape'; style.stickStyle = 'box';
+
+    $('stickEnabled').checked = true;
+    $('showAllCols').checked = false;
+    $('toggleSpeed').checked = true;
+    $('toggleAlt').checked = true;
+    $('toggleStick').checked = true;
+    $('toggleCorners').checked = true;
+    $('colorSpeed').value = '#4cff9e';
+    $('colorAlt').value = '#ffb238';
+    $('colorStick').value = '#4fd3ff';
+    $('hudScale').value = 100;
+    $('scaleVal').textContent = '100%';
+    document.querySelectorAll('#speedUnitToggle .unit-opt').forEach(b=>b.classList.toggle('active', b.dataset.val==='kmh'));
+    document.querySelectorAll('#altUnitToggle .unit-opt').forEach(b=>b.classList.toggle('active', b.dataset.val==='m'));
+    document.querySelectorAll('#speedStylePicker .style-opt').forEach(b=>b.classList.toggle('active', b.dataset.val==='tape'));
+    document.querySelectorAll('#altStylePicker .style-opt').forEach(b=>b.classList.toggle('active', b.dataset.val==='tape'));
+    document.querySelectorAll('#stickStylePicker .style-opt').forEach(b=>b.classList.toggle('active', b.dataset.val==='box'));
+
+    buildMappingUI();
+
+    $('fileChip').style.display = 'none';
+    $('dropzone').style.display = 'block';
+    $('fileInput').value = '';
+    $('toStep2').disabled = true;
+    $('canvasWrap').style.display = 'none';
+    $('transport').style.display = 'none';
+    $('stageEmpty').style.display = 'flex';
+
+    $('exportDone').style.display = 'none';
+    $('exportProgressWrap').style.display = 'none';
+    $('exportProgressBar').style.width = '0%';
+
+    goStep(1);
+  }
+  $('brandHome').addEventListener('click', resetApp);
+  $('brandHome').addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); resetApp(); } });
+  $('footerYear').textContent = new Date().getFullYear();
+
+  // ---------------- file loading ----------------
+  const dropzone = $('dropzone');
+  const fileInput = $('fileInput');
+  dropzone.addEventListener('click', ()=>fileInput.click());
+  dropzone.addEventListener('dragover', e=>{ e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', ()=> dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e=>{
+    e.preventDefault(); dropzone.classList.remove('drag');
+    if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e=>{
+    if(e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  function parseWithDelimiter(text, delimiter, onComplete, onError){
+    Papa.parse(text, {
+      header:true, dynamicTyping:true, skipEmptyLines:true, delimiter: delimiter || '',
+      complete: onComplete, error: onError
+    });
+  }
+
+  function stripPreamble(text){
+    // strip BOM
+    text = text.replace(/^\uFEFF/, '');
+    // Excel-style "sep=," hint line some exporters (incl. DJI) prepend before the real header row
+    text = text.replace(/^sep=.\r?\n/i, '');
+    return text;
+  }
+
+  function handleFile(file){
+    const reader = new FileReader();
+    reader.onerror = ()=> alert('Non sono riuscito a leggere il file.');
+    reader.onload = (e)=>{
+      const text = stripPreamble(String(e.target.result));
+      parseWithDelimiter(text, '', (res)=>{
+        const fields = res.meta.fields || [];
+        // auto-detect failed to find real columns (whole row landed in one field) -> retry forcing common delimiters
+        if(fields.length <= 1){
+          const candidates = [';', '\t', ','];
+          tryNext(0);
+          function tryNext(i){
+            if(i >= candidates.length){ finish(res); return; }
+            parseWithDelimiter(text, candidates[i], (res2)=>{
+              if((res2.meta.fields||[]).length > 1) finish(res2);
+              else tryNext(i+1);
+            }, ()=>tryNext(i+1));
+          }
+        } else {
+          finish(res);
+        }
+      }, (err)=>{
+        alert('Non sono riuscito a leggere il CSV: ' + err.message);
+      });
+    };
+    reader.readAsText(file);
+
+    function finish(res){
+      rawRows = res.data.filter(r=>Object.keys(r).length>0);
+      headers = res.meta.fields || [];
+      showFileChip(file.name, rawRows.length);
+      buildMappingUI();
+      autoGuessMapping();
+      applyMapping();
+      $('toStep2').disabled = false;
+    }
+  }
+
+  function showFileChip(name, rows){
+    lastFileName = name;
+    const chip = $('fileChip');
+    chip.style.display = 'flex';
+    chip.className = 'file-chip';
+    chip.innerHTML = `<span><b>${name}</b><br>${tr('fileInfo', rows, headers.length)}</span><button id="clearFile">✕</button>`;
+    dropzone.style.display = 'none';
+    $('clearFile').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      rawRows = []; headers = []; series = null; lastFileName = null;
+      exportStart = 0; exportEnd = 0; trimInitialized = false;
+      chip.style.display='none'; dropzone.style.display='block';
+      $('toStep2').disabled = true;
+      $('canvasWrap').style.display='none';
+      $('transport').style.display='none';
+      $('stageEmpty').style.display='flex';
+    });
+  }
+
+  // ---------------- column mapping UI ----------------
+  const mapSelects = {
+    time:$('mapTime'), speed:$('mapSpeed'), alt:$('mapAlt'),
+    roll:$('mapRoll'), pitch:$('mapPitch'), throttle:$('mapThrottle'), yaw:$('mapYaw')
+  };
+
+  // Only these look plausible for each field - keeps the dropdowns short and
+  // readable for non-technical users. "Mostra tutte le colonne" bypasses this.
+  const FIELD_FILTERS = {
+    speed: h => /speed|veloc|vel(?![a-z])/i.test(h),
+    alt: h => /alt|height|elev|quota/i.test(h),
+    roll: h => /roll|aileron/i.test(h),
+    pitch: h => /pitch|elevator/i.test(h),
+    throttle: h => /throttle|gas/i.test(h),
+    yaw: h => /yaw|rudder/i.test(h),
+  };
+
+  function friendlyLabel(h){
+    let s = h.replace(/^[A-Za-z]+\./,'');       // strip technical prefixes like OSD. / RC. / CUSTOM.
+    s = s.replace(/([a-z0-9])([A-Z])/g,'$1 $2'); // split camelCase
+    s = s.replace(/[\[\(]([^\]\)]+)[\]\)]/,'($1)'); // normalize brackets
+    s = s.replace(/[._]/g,' ').trim();
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    return s || h;
+  }
+  function stripTrailingUnit(label){
+    return label.replace(/\s*\([^)]*\)\s*$/,'').trim();
+  }
+  const FIELD_LABELS = {
+    speed: h => `${stripTrailingUnit(friendlyLabel(h))} (km/h)`,
+    alt: h => `${stripTrailingUnit(friendlyLabel(h))} (m)`,
+  };
+
+  function buildMappingUI(){
+    Object.entries(mapSelects).forEach(([key, sel])=>{
+      const prevValue = sel.value;
+      sel.innerHTML = '';
+      if(key !== 'time'){
+        const noneOpt = document.createElement('option');
+        noneOpt.value=''; noneOpt.textContent=tr('none');
+        sel.appendChild(noneOpt);
+      }
+      const filterFn = FIELD_FILTERS[key];
+      let candidates = (showAllCols || !filterFn) ? headers : headers.filter(filterFn);
+      if(candidates.length === 0) candidates = headers; // never leave a select empty
+      const labelFn = FIELD_LABELS[key] || friendlyLabel;
+      candidates.forEach(h=>{
+        const opt = document.createElement('option');
+        opt.value = h; opt.textContent = labelFn(h);
+        sel.appendChild(opt);
+      });
+      if(prevValue && candidates.includes(prevValue)) sel.value = prevValue;
+    });
+  }
+
+  $('showAllCols').addEventListener('change', (e)=>{
+    showAllCols = e.target.checked;
+    const cur = { ...mapping };
+    buildMappingUI();
+    Object.entries(cur).forEach(([k,v])=>{ if(v && mapSelects[k]) mapSelects[k].value = v; });
+    applyMapping();
+  });
+  Object.values(mapSelects).forEach(sel=> sel.addEventListener('change', ()=> applyMapping()));
+
+  $('stickEnabled').addEventListener('change', (e)=>{
+    stickEnabled = e.target.checked;
+    renderFrame(currentTime);
+  });
+
+  function wireUnitToggle(containerId, onChange){
+    const container = $(containerId);
+    container.querySelectorAll('.unit-opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        container.querySelectorAll('.unit-opt').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        onChange(btn.dataset.val);
+        renderFrame(currentTime);
+      });
+    });
+  }
+  wireUnitToggle('speedUnitToggle', (val)=>{ style.speedDisplayUnit = val; });
+  wireUnitToggle('altUnitToggle', (val)=>{ style.altDisplayUnit = val; });
+
+  function wireStylePicker(containerId, onChange){
+    const container = $(containerId);
+    container.querySelectorAll('.style-opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        container.querySelectorAll('.style-opt').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        onChange(btn.dataset.val);
+        renderFrame(currentTime);
+      });
+    });
+  }
+  wireStylePicker('speedStylePicker', (val)=>{ style.speedStyle = val; });
+  wireStylePicker('altStylePicker', (val)=>{ style.altStyle = val; });
+  wireStylePicker('stickStylePicker', (val)=>{ style.stickStyle = val; });
+
+  function applyLanguage(){
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      el.textContent = tr(el.dataset.i18n);
+    });
+    buildMappingUI();
+    if(rawRows.length) applyMapping();
+    if(lastFileName) showFileChip(lastFileName, rawRows.length);
+    if(!isExporting) $('exportBtn').textContent = tr('genBtn');
+    if(typeof diagProcessed !== 'undefined' && diagProcessed) renderDiagTab();
+  }
+  wireUnitToggle('langToggle', (val)=>{ LANG = val; applyLanguage(); });
+
+  // Detects the source unit from a header name and returns the multiplier to
+  // convert it into our fixed internal units: km/h for speed, meters for altitude.
+  const SPEED_TO_KMH = [['km/h',1],['kmh',1],['kph',1],['mph',1.60934],['m/s',3.6],['ms',3.6],['knots',1.852],['kt',1.852]];
+  const ALT_TO_M = [['ft',0.3048],['feet',0.3048],['m',1],['meters',1],['meter',1]];
+  const arrMax = a=>{ let m=-Infinity; for(const v of a) if(v>m) m=v; return m; };
+  const arrMin = a=>{ let m=Infinity; for(const v of a) if(v<m) m=v; return m; };
+  function snapStickRange(key, mn, mx){
+    const h = (mapping[key]||'').toLowerCase();
+    if(/^rc\.(aileron|elevator|throttle|rudder)/.test(h)) return {min:364,max:1684}; // DJI
+    if(/rccommand/.test(h)) return key==='throttle' ? {min:1000,max:2000} : {min:-500,max:500};
+    const centered = [[-1,1],[-100,100],[-500,500],[-1000,1000],[364,1684],[1000,2000]];
+    const thr = [[0,1],[0,100],[364,1684],[1000,2000],[-1,1],[-100,100],[-500,500]];
+    const list = key==='throttle' ? thr : centered;
+    const tol = (mx-mn)*0.02 + 1e-9;
+    let best = null;
+    for(const [lo,hi] of list){
+      if(mn>=lo-tol && mx<=hi+tol && (!best || (hi-lo)<(best[1]-best[0]))) best=[lo,hi];
+    }
+    return best ? {min:best[0],max:best[1]} : {min:mn,max:mx};
+  }
+  function detectUnitFactor(header, table){
+    if(!header) return 1;
+    const h = header.toLowerCase();
+    const bracket = h.match(/[\(\[]([^\)\]]+)[\)\]]/);
+    if(bracket){
+      const b = bracket[1].trim();
+      for(const [k,f] of table){ if(b === k) return f; }
+      for(const [k,f] of table){ if(b.includes(k)) return f; }
+    }
+    const toks = h.split(/[^a-z0-9\/]+/);
+    for(const [k,f] of table){ if(toks.includes(k)) return f; }
+    return 1;
+  }
+
+  function guessSpeedColumn(){
+    let best=null, bestScore=-Infinity;
+    headers.forEach(h=>{
+      const n = h.toLowerCase();
+      let score = -Infinity;
+      if(n.includes('hspeed') || n.includes('gps_speed') || n.includes('gpsspeed')) score = 30;
+      else if(n.includes('speed')) score = 10;
+      else return;
+      if(n.includes('max')) score -= 25;
+      if(n.includes('wind')) score -= 30;
+      if(n.includes('limit')) score -= 20;
+      if(score > bestScore){ bestScore = score; best = h; }
+    });
+    return best;
+  }
+
+  function guessAltColumn(){
+    let best=null, bestScore=-Infinity;
+    headers.forEach(h=>{
+      const n = h.toLowerCase();
+      let score = -Infinity;
+      if(n.includes('height')) score = 20;
+      else if(n.includes('altitude')) score = 12;
+      else if(n.includes('alt')) score = 8;
+      else return;
+      if(n.includes('max')) score -= 25;
+      if(n.includes('limit')) score -= 20;
+      if(n.includes('home')) score -= 10;
+      if(score > bestScore){ bestScore = score; best = h; }
+    });
+    return best;
+  }
+
+  function scoreField(name, keywords, bonusKeywords){
+    const n = name.toLowerCase();
+    let score = 0;
+    keywords.forEach((k,i)=>{ if(n.includes(k)) score += (keywords.length - i) * 10; });
+    if(bonusKeywords){ bonusKeywords.forEach(k=>{ if(n.includes(k)) score += 8; }); }
+    return score;
+  }
+  function guessBest(keywords, bonusKeywords){
+    let best=null, bestScore=0;
+    headers.forEach(h=>{
+      const s = scoreField(h, keywords, bonusKeywords);
+      if(s > bestScore){ bestScore = s; best = h; }
+    });
+    return best;
+  }
+
+  function guessTimeColumn(){
+    let best=null, bestScore=-Infinity;
+    headers.forEach(h=>{
+      const n = h.toLowerCase();
+      let score = 0;
+      if(n.includes('flytime')) score += 50;
+      if(n.includes('elapsed')) score += 40;
+      if(/\[s\]|\(s\)/.test(n)) score += 20;
+      if(n.includes('time(us)') || n.includes('time (us)') || n.includes('[us]')) score += 30;
+      if(n.includes('millisecond') || n.includes('(ms)') || n.includes('[ms]')) score += 25;
+      if(n.includes('datetime')) score += 15;
+      if(n.includes('time')) score += 5;
+      if(n.includes('date') && !n.includes('flytime')) score -= 15;
+      if(n.includes('local') || n.includes('clock')) score -= 10;
+      if(score > bestScore){ bestScore = score; best = h; }
+    });
+    return best;
+  }
+
+  function autoGuessMapping(){
+    const timeGuess = guessTimeColumn();
+    const speedGuess = guessSpeedColumn();
+    const altGuess = guessAltColumn();
+    const rollGuess = guessBest(['aileron','roll','rccommand[0]'], ['rc','stick','percent']);
+    const pitchGuess = guessBest(['elevator','pitch','rccommand[1]'], ['rc','stick','percent']);
+    const throttleGuess = guessBest(['throttle','rccommand[3]'], ['rc','stick','percent']);
+    const yawGuess = guessBest(['rudder','yaw','rccommand[2]'], ['rc','stick','percent']);
+
+    if(timeGuess) mapSelects.time.value = timeGuess;
+    if(speedGuess) mapSelects.speed.value = speedGuess;
+    if(altGuess) mapSelects.alt.value = altGuess;
+    if(rollGuess) mapSelects.roll.value = rollGuess;
+    if(pitchGuess) mapSelects.pitch.value = pitchGuess;
+    if(throttleGuess) mapSelects.throttle.value = throttleGuess;
+    if(yawGuess) mapSelects.yaw.value = yawGuess;
+  }
+
+  // Robust number parsing: handles plain numbers, numbers already typed by
+  // Papaparse, and European-style decimal commas ("12,5" -> 12.5). Does NOT
+  // touch strings that look like thousands-separated integers ("1,234").
+  function toNumber(raw){
+    if(raw === null || raw === undefined || raw === '') return NaN;
+    if(typeof raw === 'number') return raw;
+    let s = String(raw).trim();
+    if(/^-?\d+,\d+$/.test(s)){
+      s = s.replace(',', '.');
+    } else {
+      s = s.replace(/\s/g,'');
+    }
+    return Number(s);
+  }
+
+  function parseTimeValue(raw, fieldName){
+    if(raw === null || raw === undefined || raw === '') return null;
+    const s = String(raw).trim();
+
+    // timecode hh:mm:ss(.ms)
+    let m = s.match(/^(\d+):([0-5]?\d):([0-5]?\d(?:[.,]\d+)?)$/);
+    if(m){
+      const h=Number(m[1]), mi=Number(m[2]), se=Number(m[3].replace(',','.'));
+      return h*3600 + mi*60 + se;
+    }
+    // timecode mm:ss(.ms)
+    m = s.match(/^(\d{1,3}):([0-5]?\d(?:[.,]\d+)?)$/);
+    if(m){
+      const mi=Number(m[1]), se=Number(m[2].replace(',','.'));
+      return mi*60 + se;
+    }
+
+    // plain / locale numeric
+    const num = toNumber(s);
+    if(isNaN(num)){
+      // fall back to a full date/time string
+      const d = Date.parse(s);
+      if(!isNaN(d)) return d/1000;
+      return null;
+    }
+
+    const n = (fieldName||'').toLowerCase();
+    if(n.includes('millisecond') || n.includes('(ms)') || /(^|[^a-z])ms([^a-z]|$)/.test(n)) return num/1000;
+    if(n.includes('microsecond') || n.includes('(us)') || /(^|[^a-z])us([^a-z]|$)/.test(n)) return num/1000000;
+    if(n.includes('second') || n.includes('(s)')) return num;
+    return num; // heuristic fallback based on magnitude applied after collecting all values
+  }
+
+  function applyMapping(){
+    mapping.time = mapSelects.time.value || null;
+    mapping.speed = mapSelects.speed.value || null;
+    mapping.alt = mapSelects.alt.value || null;
+    mapping.roll = mapSelects.roll.value || null;
+    mapping.pitch = mapSelects.pitch.value || null;
+    mapping.throttle = mapSelects.throttle.value || null;
+    mapping.yaw = mapSelects.yaw.value || null;
+
+    const speedFactor = detectUnitFactor(mapping.speed, SPEED_TO_KMH);
+    const altFactor = detectUnitFactor(mapping.alt, ALT_TO_M);
+
+    const diag = $('timeDiag');
+    const speedDiag = $('speedDiag');
+    const altDiag = $('altDiag');
+    const stickDiag = $('stickDiag');
+
+    if(speedDiag){
+      speedDiag.textContent = mapping.speed ? `Rilevato in origine: ×${speedFactor.toFixed(4)} → km/h` : '';
+    }
+    if(altDiag){
+      altDiag.textContent = mapping.alt ? `Rilevato in origine: ×${altFactor.toFixed(4)} → metri` : '';
+    }
+    if(stickDiag){
+      const found = ['roll','pitch','throttle','yaw'].filter(k=>mapping[k]).length;
+      stickDiag.textContent = found ? tr('stickFound', found, ['roll','pitch','throttle','yaw'].filter(k=>mapping[k]).map(friendlyLabel).join(', ')) : tr('stickNotFound');
+    }
+
+    if(!mapping.time || rawRows.length===0){ if(diag) diag.textContent=''; return; }
+
+    let tRaw = computeNormalizedTimeArray();
+    const validT = tRaw.filter(v=>v!==null);
+
+    // diagnostics: show a few raw samples + how many parsed successfully
+    if(diag){
+      const sampleRaw = rawRows.slice(0,3).map(r=>String(r[mapping.time])).join(' | ');
+      const okCount = validT.length;
+      diag.textContent = `Esempi grezzi: ${sampleRaw}  ·  righe valide: ${okCount}/${rawRows.length}`;
+      if(okCount < 2){
+        diag.style.color = 'var(--danger)';
+        diag.textContent += '  ·  formato non riconosciuto: prova a scegliere un\'altra colonna.';
+      } else {
+        diag.style.color = 'var(--text-faint)';
+      }
+    }
+
+    const rows = [];
+    for(let i=0;i<rawRows.length;i++){
+      if(tRaw[i]===null) continue;
+      const rawSpeed = mapping.speed ? toNumber(rawRows[i][mapping.speed]) : null;
+      const rawAlt = mapping.alt ? toNumber(rawRows[i][mapping.alt]) : null;
+      rows.push({
+        t: tRaw[i],
+        speed: (rawSpeed===null || isNaN(rawSpeed)) ? null : rawSpeed*speedFactor,
+        alt: (rawAlt===null || isNaN(rawAlt)) ? null : rawAlt*altFactor,
+        roll: mapping.roll ? toNumber(rawRows[i][mapping.roll]) : null,
+        pitch: mapping.pitch ? toNumber(rawRows[i][mapping.pitch]) : null,
+        throttle: mapping.throttle ? toNumber(rawRows[i][mapping.throttle]) : null,
+        yaw: mapping.yaw ? toNumber(rawRows[i][mapping.yaw]) : null,
+      });
+    }
+    rows.sort((a,b)=>a.t-b.t);
+    const t0 = rows.length ? rows[0].t : 0;
+    rows.forEach(r=> r.t -= t0);
+
+    series = rows;
+    duration = rows.length ? rows[rows.length-1].t : 0;
+
+    if(diag && rows.length && duration===0){
+      diag.style.color='var(--danger)';
+      diag.textContent += '  ·  durata 0: tutte le righe hanno lo stesso istante di tempo.';
+    }
+
+    ['roll','pitch','throttle','yaw'].forEach(key=>{
+      const vals = rows.map(r=>r[key]).filter(v=>v!==null && !isNaN(v));
+      if(vals.length){
+        ranges[key] = snapStickRange(key, arrMin(vals), arrMax(vals));
+      } else {
+        ranges[key] = null;
+      }
+    });
+
+    function niceMax(v){
+      if(!isFinite(v) || v<=0) return 100;
+      const mag = Math.pow(10, Math.floor(Math.log10(v)));
+      const steps = [1,1.2,1.5,2,2.5,3,4,5,6,8,10];
+      for(const s of steps){ if(v <= s*mag) return Math.round(s*mag); }
+      return Math.ceil(v/mag)*mag;
+    }
+    const speedVals = rows.map(r=>r.speed).filter(v=>v!==null && !isNaN(v));
+    const altVals = rows.map(r=>r.alt).filter(v=>v!==null && !isNaN(v));
+    ranges.speedMaxKmh = speedVals.length ? niceMax(arrMax(speedVals) * 1.1) : 100;
+    ranges.altMaxM = altVals.length ? niceMax(arrMax(altVals) * 1.1) : 100;
+
+    if(rows.length){
+      $('stageEmpty').style.display='none';
+      $('canvasWrap').style.display='block';
+      $('transport').style.display='flex';
+      $('scrub').max = 1000;
+      currentTime = 0;
+      if(!trimInitialized){
+        exportStart = 0; exportEnd = duration;
+        $('trimStart').value = formatMMSS(exportStart);
+        $('trimEnd').value = formatMMSS(exportEnd);
+        trimInitialized = true;
+      }
+      updateTrimInfo();
+      renderFrame(currentTime);
+      updateTransportUI();
+    }
+  }
+
+  function formatMMSS(totalSeconds){
+    const s = Math.max(0, Math.round(totalSeconds||0));
+    const m = Math.floor(s/60);
+    const sec = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+  function parseMMSS(str){
+    if(!str) return null;
+    const parts = str.trim().split(':');
+    if(parts.length === 1){
+      const s = Number(parts[0]);
+      return isNaN(s) ? null : s;
+    }
+    if(parts.length === 2){
+      const m = Number(parts[0]), s = Number(parts[1]);
+      if(isNaN(m) || isNaN(s)) return null;
+      return m*60+s;
+    }
+    return null;
+  }
+  function updateTrimInfo(ok){
+    const info = $('trimInfo');
+    if(!info) return;
+    if(ok === false){
+      info.style.color = 'var(--danger)';
+      info.textContent = tr('trimInvalid');
+      return;
+    }
+    info.style.color = 'var(--text-faint)';
+    info.textContent = tr('trimInfo', Math.round(Math.max(0, exportEnd-exportStart)));
+  }
+  function handleTrimChange(){
+    const sVal = parseMMSS($('trimStart').value);
+    const eVal = parseMMSS($('trimEnd').value);
+    if(sVal===null || eVal===null || sVal<0 || eVal>duration+0.5 || sVal>=eVal){
+      updateTrimInfo(false);
+      return;
+    }
+    exportStart = sVal; exportEnd = eVal;
+    updateTrimInfo(true);
+  }
+  $('trimStart').addEventListener('change', handleTrimChange);
+  $('trimEnd').addEventListener('change', handleTrimChange);
+  $('trimReset').addEventListener('click', (e)=>{
+    e.preventDefault();
+    exportStart = 0; exportEnd = duration;
+    $('trimStart').value = formatMMSS(exportStart);
+    $('trimEnd').value = formatMMSS(exportEnd);
+    updateTrimInfo(true);
+  });
+
+  // ---------------- interpolation ----------------
+  function sampleAt(time){
+    if(!series || series.length===0) return {};
+    if(time <= series[0].t) return series[0];
+    if(time >= series[series.length-1].t) return series[series.length-1];
+    // binary search
+    let lo=0, hi=series.length-1;
+    while(hi-lo>1){
+      const mid=(lo+hi)>>1;
+      if(series[mid].t <= time) lo=mid; else hi=mid;
+    }
+    const a=series[lo], b=series[hi];
+    const span = (b.t-a.t)||1;
+    const f = (time-a.t)/span;
+    const lerp=(x,y)=> (x===null||y===null||isNaN(x)||isNaN(y)) ? (x!==null?x:y) : x+(y-x)*f;
+    return {
+      t:time,
+      speed:lerp(a.speed,b.speed),
+      alt:lerp(a.alt,b.alt),
+      roll:lerp(a.roll,b.roll),
+      pitch:lerp(a.pitch,b.pitch),
+      throttle:lerp(a.throttle,b.throttle),
+      yaw:lerp(a.yaw,b.yaw)
+    };
+  }
+
+  function norm(key, val){
+    const r = ranges[key];
+    if(r===null || r===undefined || val===null || isNaN(val)) return 0;
+    const span = (r.max - r.min) || 1;
+    if(key==='throttle') return Math.min(1, Math.max(0, (val - r.min)/span));
+    const mid = (r.max + r.min)/2;
+    return Math.min(1, Math.max(-1, (val - mid)/(span/2)));
+  }
+
+  // ---------------- HUD rendering ----------------
+  function drawDigital(x, yCenter, value, unit, color, label, alignRight){
+    ctx.save();
+    const boxW = 150*style.scale, boxH = 70*style.scale;
+    const bx = alignRight ? x - boxW : x;
+    ctx.fillStyle = 'rgba(6,14,10,0.55)';
+    ctx.fillRect(bx, yCenter-boxH/2, boxW, boxH);
+    ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.9;
+    ctx.strokeRect(bx, yCenter-boxH/2, boxW, boxH);
+    ctx.globalAlpha = 1; ctx.fillStyle = color;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(30*style.scale)}px JetBrains Mono, monospace`;
+    ctx.fillText(isFinite(value) ? value.toFixed(1) : '--', bx+boxW/2, yCenter-8*style.scale);
+    ctx.font = `500 ${Math.round(10.5*style.scale)}px JetBrains Mono, monospace`;
+    ctx.globalAlpha = 0.75;
+    ctx.fillText((label+(unit?(' '+unit):'')).toUpperCase(), bx+boxW/2, yCenter+22*style.scale);
+    ctx.restore();
+  }
+
+  function drawGauge(cx, cy, radius, value, maxValue, color, label, unit){
+    ctx.save();
+    const r = radius*style.scale;
+    const startAngle = Math.PI*0.75;
+    const endAngle = Math.PI*2.25;
+    const frac = Math.max(0, Math.min(1, (value||0)/maxValue));
+    const valAngle = startAngle + frac*(endAngle-startAngle);
+
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(232,240,234,0.18)';
+    ctx.lineWidth = 6*style.scale;
+    ctx.beginPath(); ctx.arc(cx,cy,r,startAngle,endAngle); ctx.stroke();
+
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.arc(cx,cy,r,startAngle,valAngle); ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+    for(let i=0;i<=4;i++){
+      const a = startAngle + (i/4)*(endAngle-startAngle);
+      const x1=cx+Math.cos(a)*(r-9*style.scale), y1=cy+Math.sin(a)*(r-9*style.scale);
+      const x2=cx+Math.cos(a)*(r+2*style.scale), y2=cy+Math.sin(a)*(r+2*style.scale);
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2*style.scale;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(valAngle)*(r-12*style.scale), cy+Math.sin(valAngle)*(r-12*style.scale));
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,3.5*style.scale,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
+
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font = `700 ${Math.round(17*style.scale)}px JetBrains Mono, monospace`;
+    ctx.fillStyle = color;
+    ctx.fillText(isFinite(value) ? value.toFixed(0) : '--', cx, cy+r*0.45);
+    ctx.font = `500 ${Math.round(8.5*style.scale)}px JetBrains Mono, monospace`;
+    ctx.globalAlpha = 0.75;
+    ctx.fillText((label+(unit?(' '+unit):'')).toUpperCase(), cx, cy+r*0.45+13*style.scale);
+    ctx.restore();
+  }
+
+  function drawTape(x, yCenter, height, value, unit, color, label, alignRight, W, H){
+    const scalePxPerUnit = 6 * style.scale;
+    ctx.save();
+    ctx.font = `600 ${Math.round(15*style.scale)}px ${'JetBrains Mono, monospace'}`;
+    ctx.textBaseline='middle';
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.9;
+
+    const halfRange = (height/2)/scalePxPerUnit;
+    const startVal = Math.floor((value - halfRange)/5)*5;
+    const endVal = Math.ceil((value + halfRange)/5)*5;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x-2, yCenter-height/2, 200, height);
+    ctx.clip();
+    for(let v=startVal; v<=endVal; v+=5){
+      const dy = (value - v) * scalePxPerUnit;
+      const ty = yCenter + dy;
+      const major = (v % 10 === 0);
+      const tickW = major ? 14*style.scale : 8*style.scale;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      if(alignRight){ ctx.moveTo(x, ty); ctx.lineTo(x-tickW, ty); }
+      else { ctx.moveTo(x, ty); ctx.lineTo(x+tickW, ty); }
+      ctx.stroke();
+      if(major){
+        ctx.globalAlpha = 0.8;
+        ctx.textAlign = alignRight ? 'right':'left';
+        ctx.fillText(String(v), alignRight? x-tickW-6 : x+tickW+6, ty);
+      }
+    }
+    ctx.restore();
+
+    // center pointer box
+    ctx.globalAlpha=1;
+    const boxW = 78*style.scale, boxH = 30*style.scale;
+    const bx = alignRight ? x - boxW - 4 : x + 4;
+    ctx.fillStyle = 'rgba(6,14,10,0.55)';
+    ctx.fillRect(bx, yCenter-boxH/2, boxW, boxH);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(bx, yCenter-boxH/2, boxW, boxH);
+    ctx.fillStyle = color;
+    ctx.font = `700 ${Math.round(17*style.scale)}px JetBrains Mono, monospace`;
+    ctx.textAlign='center';
+    ctx.fillText(isFinite(value)? value.toFixed(1): '--', bx+boxW/2, yCenter - 4*style.scale);
+    ctx.font = `500 ${Math.round(9*style.scale)}px JetBrains Mono, monospace`;
+    ctx.globalAlpha=0.75;
+    ctx.fillText((label+(unit?(' '+unit):'')).toUpperCase(), bx+boxW/2, yCenter + 10*style.scale);
+
+    // center line marker
+    ctx.globalAlpha=1;
+    ctx.beginPath();
+    if(alignRight){ ctx.moveTo(x, yCenter); ctx.lineTo(x+8*style.scale, yCenter-6*style.scale); ctx.lineTo(x+8*style.scale, yCenter+6*style.scale); }
+    else { ctx.moveTo(x, yCenter); ctx.lineTo(x-8*style.scale, yCenter-6*style.scale); ctx.lineTo(x-8*style.scale, yCenter+6*style.scale); }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStickBox(cx, cy, size, xVal, yVal, color, labelX, labelY, title){
+    ctx.save();
+    const s = size*style.scale;
+    ctx.strokeStyle = color;
+    ctx.globalAlpha=0.85;
+    ctx.lineWidth=1.4;
+    ctx.fillStyle='rgba(6,14,10,0.5)';
+    ctx.fillRect(cx-s/2, cy-s/2, s, s);
+    ctx.strokeRect(cx-s/2, cy-s/2, s, s);
+    // crosshair
+    ctx.globalAlpha=0.35;
+    ctx.beginPath();
+    ctx.moveTo(cx-s/2, cy); ctx.lineTo(cx+s/2, cy);
+    ctx.moveTo(cx, cy-s/2); ctx.lineTo(cx, cy+s/2);
+    ctx.stroke();
+    // dot position
+    const px = cx + (xVal)*(s/2-6*style.scale);
+    const py = cy - (yVal)*(s/2-6*style.scale);
+    ctx.globalAlpha=1;
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(px, py, 5*style.scale, 0, Math.PI*2);
+    ctx.fill();
+    // labels
+    ctx.font = `500 ${Math.round(9*style.scale)}px JetBrains Mono, monospace`;
+    ctx.textAlign='center';
+    ctx.globalAlpha=0.7;
+    ctx.fillText(title, cx, cy+s/2+14*style.scale);
+    ctx.restore();
+  }
+
+  function drawStickCircle(cx, cy, size, xVal, yVal, color, labelX, labelY, title){
+    ctx.save();
+    const s = size*style.scale, r = s/2;
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.4;
+    ctx.fillStyle = 'rgba(6,14,10,0.5)';
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.35;
+    ctx.beginPath();
+    ctx.moveTo(cx-r,cy); ctx.lineTo(cx+r,cy);
+    ctx.moveTo(cx,cy-r); ctx.lineTo(cx,cy+r);
+    ctx.stroke();
+    const px = cx + xVal*(r-8*style.scale);
+    const py = cy - yVal*(r-8*style.scale);
+    ctx.globalAlpha = 1; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(px,py,5*style.scale,0,Math.PI*2); ctx.fill();
+    ctx.font = `500 ${Math.round(9*style.scale)}px JetBrains Mono, monospace`;
+    ctx.textAlign = 'center'; ctx.globalAlpha = 0.7;
+    ctx.fillText(title, cx, cy+r+14*style.scale);
+    ctx.restore();
+  }
+
+  function drawStickBars(cx, cy, size, xVal, yVal, color, labelX, labelY, title){
+    ctx.save();
+    const s = size*style.scale;
+    const barLen = s*0.85;
+    const offset = s/2 + 16*style.scale;
+    ctx.lineCap = 'round';
+
+    // horizontal bar (X axis)
+    ctx.strokeStyle = 'rgba(232,240,234,0.22)'; ctx.lineWidth = 6*style.scale;
+    ctx.beginPath(); ctx.moveTo(cx-barLen/2, cy+offset); ctx.lineTo(cx+barLen/2, cy+offset); ctx.stroke();
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.95;
+    ctx.beginPath(); ctx.moveTo(cx, cy+offset); ctx.lineTo(cx+xVal*(barLen/2), cy+offset); ctx.stroke();
+
+    // vertical bar (Y axis)
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(232,240,234,0.22)';
+    ctx.beginPath(); ctx.moveTo(cx-offset, cy-barLen/2); ctx.lineTo(cx-offset, cy+barLen/2); ctx.stroke();
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.95;
+    ctx.beginPath(); ctx.moveTo(cx-offset, cy); ctx.lineTo(cx-offset, cy-yVal*(barLen/2)); ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    ctx.globalAlpha = 1; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(cx,cy,4*style.scale,0,Math.PI*2); ctx.fill();
+
+    ctx.font = `500 ${Math.round(9*style.scale)}px JetBrains Mono, monospace`;
+    ctx.textAlign = 'center'; ctx.globalAlpha = 0.7;
+    ctx.fillText(title, cx, cy+s/2+30*style.scale);
+    ctx.restore();
+  }
+
+  function drawCorners(W,H){
+    const m = 30*style.scale, len = 26*style.scale;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(232,240,234,0.55)';
+    ctx.lineWidth = 1.6;
+    const corners = [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]];
+    corners.forEach(([x,y,dx,dy])=>{
+      ctx.beginPath();
+      ctx.moveTo(x, y+len*dy);
+      ctx.lineTo(x,y);
+      ctx.lineTo(x+len*dx,y);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function renderFrame(time){
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    if(!series) return;
+    const s = sampleAt(time);
+
+    if(style.showCorners) drawCorners(W,H);
+
+    if(style.showSpeed && mapping.speed){
+      const mphMode = style.speedDisplayUnit === 'mph';
+      const dispSpeed = (s.speed||0) * (mphMode ? 0.621371 : 1);
+      const unit = mphMode ? 'mph' : 'km/h';
+      if(style.speedStyle === 'digital'){
+        drawDigital(70*style.scale, H-140*style.scale, dispSpeed, unit, style.colorSpeed, 'SPD', false);
+      } else if(style.speedStyle === 'gauge'){
+        const maxV = (ranges.speedMaxKmh||100) * (mphMode ? 0.621371 : 1);
+        drawGauge(70*style.scale+95*style.scale, H-170*style.scale, 95, dispSpeed, maxV, style.colorSpeed, 'SPD', unit);
+      } else {
+        drawTape(70*style.scale, H-140*style.scale, 260*style.scale, dispSpeed, unit, style.colorSpeed, 'SPD', false, W, H);
+      }
+    }
+    if(style.showAlt && mapping.alt){
+      const ftMode = style.altDisplayUnit === 'ft';
+      const dispAlt = (s.alt||0) * (ftMode ? 3.28084 : 1);
+      const unit = ftMode ? 'ft' : 'm';
+      if(style.altStyle === 'digital'){
+        drawDigital(W-70*style.scale, H-140*style.scale, dispAlt, unit, style.colorAlt, 'ALT', true);
+      } else if(style.altStyle === 'gauge'){
+        const maxV = (ranges.altMaxM||100) * (ftMode ? 3.28084 : 1);
+        drawGauge(W-70*style.scale-95*style.scale, H-170*style.scale, 95, dispAlt, maxV, style.colorAlt, 'ALT', unit);
+      } else {
+        drawTape(W-70*style.scale, H-140*style.scale, 260*style.scale, dispAlt, unit, style.colorAlt, 'ALT', true, W, H);
+      }
+    }
+    if(style.showStick && stickEnabled && (mapping.throttle || mapping.yaw || mapping.roll || mapping.pitch)){
+      const boxSize=110, gap=26*style.scale;
+      const totalW = boxSize*style.scale*2+gap;
+      const startX = W/2 - totalW/2 + boxSize*style.scale/2;
+      const cy = H - 90*style.scale;
+      const drawFn = style.stickStyle==='circle' ? drawStickCircle : style.stickStyle==='bars' ? drawStickBars : drawStickBox;
+      drawFn(startX, cy, boxSize, norm('yaw', s.yaw), norm('throttle', s.throttle), style.colorStick, 'Y','T','THR / YAW');
+      drawFn(startX+boxSize*style.scale+gap, cy, boxSize, norm('roll', s.roll), norm('pitch', s.pitch), style.colorStick, 'R','P','ROLL / PITCH');
+    }
+  }
+
+  // ---------------- transport controls ----------------
+  function fmtTime(t){
+    const m = Math.floor(t/60);
+    const sec = (t-m*60).toFixed(1).padStart(4,'0');
+    return `${String(m).padStart(2,'0')}:${sec}`;
+  }
+  function updateTransportUI(){
+    $('tcCurrent').textContent = fmtTime(currentTime);
+    $('tcTotal').textContent = fmtTime(duration);
+    $('scrub').value = duration>0 ? Math.round((currentTime/duration)*1000) : 0;
+  }
+  $('scrub').addEventListener('input', (e)=>{
+    if(!series) return;
+    pausePlayback();
+    currentTime = (e.target.value/1000)*duration;
+    renderFrame(currentTime);
+    updateTransportUI();
+  });
+  function pausePlayback(){
+    playing=false;
+    if(rafId) cancelAnimationFrame(rafId);
+    $('playIcon').innerHTML = '<path d="M8 5v14l11-7z"/>';
+  }
+  function playLoop(ts){
+    if(!playing) return;
+    if(!lastFrameWall) lastFrameWall = ts;
+    const dt = (ts-lastFrameWall)/1000;
+    lastFrameWall = ts;
+    currentTime += dt;
+    if(currentTime >= duration){ currentTime = 0; }
+    renderFrame(currentTime);
+    updateTransportUI();
+    rafId = requestAnimationFrame(playLoop);
+  }
+  $('playBtn').addEventListener('click', ()=>{
+    if(!series) return;
+    if(playing){ pausePlayback(); }
+    else{
+      playing=true; lastFrameWall=0;
+      $('playIcon').innerHTML = '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
+      rafId = requestAnimationFrame(playLoop);
+    }
+  });
+
+  // ---------------- style panel bindings ----------------
+  $('toggleSpeed').addEventListener('change', e=>{ style.showSpeed=e.target.checked; renderFrame(currentTime); });
+  $('toggleAlt').addEventListener('change', e=>{ style.showAlt=e.target.checked; renderFrame(currentTime); });
+  $('toggleStick').addEventListener('change', e=>{ style.showStick=e.target.checked; renderFrame(currentTime); });
+  $('toggleCorners').addEventListener('change', e=>{ style.showCorners=e.target.checked; renderFrame(currentTime); });
+  $('colorSpeed').addEventListener('input', e=>{ style.colorSpeed=e.target.value; renderFrame(currentTime); });
+  $('colorAlt').addEventListener('input', e=>{ style.colorAlt=e.target.value; renderFrame(currentTime); });
+  $('colorStick').addEventListener('input', e=>{ style.colorStick=e.target.value; renderFrame(currentTime); });
+  $('hudScale').addEventListener('input', e=>{
+    style.scale = e.target.value/100;
+    $('scaleVal').textContent = e.target.value+'%';
+    renderFrame(currentTime);
+  });
+
+  // ---------------- export ----------------
+  function prepareExportPanel(){
+    // no-op: capability detection now happens silently inside the export handler itself
+  }
+
+  function setExportError(msg){
+    $('exportDone').style.display='block';
+    $('exportDone').innerHTML = `<div class="warn-box" style="border-color:rgba(255,92,106,0.4);background:rgba(255,92,106,0.07);"><b style="color:var(--danger)">${tr('exportFailed')}</b> — ${msg}</div>`;
+  }
+
+  function setExportProgress(pct, label){
+    $('exportProgressBar').style.width = Math.min(100,pct)+'%';
+    $('exportProgressText').textContent = `${label} ${Math.min(100,Math.round(pct))}%`;
+  }
+
+  // Fast path: renders frames as quickly as the CPU allows and encodes them
+  // with explicit timestamps via WebCodecs, so export time is decoupled from
+  // the real duration of the flight (unlike MediaRecorder, which must record
+  // in real time). Falls back automatically if unsupported.
+  async function exportFast(w, h, fps){
+    const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/webm-muxer/+esm');
+
+    const codec = 'vp09.00.10.08';
+    const base = { codec, width:w, height:h, bitrate:8_000_000, framerate:fps, alpha:'keep' };
+    // Try the fastest configs first (hardware encoder, realtime latency hint),
+    // falling back to plainer configs if the browser/GPU doesn't support them.
+    const candidates = [
+      { ...base, hardwareAcceleration:'prefer-hardware', latencyMode:'realtime' },
+      { ...base, hardwareAcceleration:'prefer-hardware' },
+      { ...base },
+    ];
+    let config = null;
+    for(const c of candidates){
+      try{
+        const support = await VideoEncoder.isConfigSupported(c);
+        if(support && support.supported){ config = c; break; }
+      } catch(e){ /* try next candidate */ }
+    }
+    if(!config) throw new Error(tr('errCodecUnsupported'));
+
+    canvas.width = w; canvas.height = h;
+    renderFrame(0);
+    await new Promise(r=>setTimeout(r, 30));
+
+    const target = new ArrayBufferTarget();
+    const muxer = new Muxer({ target, video:{ codec:'V_VP9', width:w, height:h, frameRate:fps, alpha:true } });
+
+    let encError = null;
+    const encoder = new VideoEncoder({
+      output: (chunk, meta)=> muxer.addVideoChunk(chunk, meta),
+      error: (e)=>{ encError = e; }
+    });
+    encoder.configure(config);
+
+    const frameDurUs = Math.round(1e6/fps);
+    let frameIndex = 0;
+    let t = exportStart;
+    const segDur = exportEnd - exportStart;
+    while(t <= exportEnd){
+      if(encError) throw encError;
+      renderFrame(t);
+      const frame = new VideoFrame(canvas, { timestamp: frameIndex*frameDurUs, duration: frameDurUs });
+      encoder.encode(frame, { keyFrame: frameIndex % (fps*2) === 0 });
+      frame.close();
+      frameIndex++;
+      t += 1/fps;
+      setExportProgress(((t-exportStart)/segDur)*100, tr('progGen'));
+      if(encoder.encodeQueueSize > 8) await new Promise(r=>setTimeout(r,0));
+    }
+    if(encError) throw encError;
+
+    await encoder.flush();
+    if(encError) throw encError;
+    encoder.close();
+    muxer.finalize();
+
+    const { buffer } = target;
+    if(!buffer || buffer.byteLength === 0) throw new Error(tr('errNoEncoderOutput'));
+    return new Blob([buffer], { type:'video/webm' });
+  }
+
+  // Fallback path: real-time canvas capture via MediaRecorder. Slower (export
+  // takes roughly as long as the flight itself) but works on more browsers.
+  async function exportRealtime(w, h, fps){
+    if(!window.MediaRecorder || !canvas.captureStream) throw new Error(tr('errNoCanvasRec'));
+
+    canvas.width = w; canvas.height = h;
+    renderFrame(0);
+    await new Promise(r=>setTimeout(r, 60));
+
+    const mimeCandidates = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+    let mime = mimeCandidates.find(m=>MediaRecorder.isTypeSupported(m));
+    if(!mime) throw new Error(tr('errNoWebmFormat'));
+
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    if(!track) throw new Error(tr('errNoTrack'));
+
+    try{
+      const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+      const chunks = [];
+      recorder.ondataavailable = (e)=>{ if(e.data && e.data.size>0) chunks.push(e.data); };
+      let recorderError = null;
+      recorder.onerror = (e)=>{ recorderError = e.error || e; };
+      const stopped = new Promise(resolve=>{ recorder.onstop = resolve; });
+
+      recorder.start();
+      track.requestFrame();
+      await new Promise(r=>setTimeout(r, 30));
+
+      let t = exportStart;
+      const segDur = exportEnd - exportStart;
+      const frameDur = 1/fps;
+      while(t <= exportEnd){
+        renderFrame(t);
+        track.requestFrame();
+        setExportProgress(((t-exportStart)/segDur)*100, tr('progRec'));
+        await new Promise(r=>setTimeout(r, frameDur*1000));
+        t += frameDur;
+      }
+      renderFrame(exportEnd);
+      track.requestFrame();
+      await new Promise(r=>setTimeout(r, 150));
+
+      recorder.requestData();
+      recorder.stop();
+      await stopped;
+
+      if(recorderError) throw new Error(tr('errRecorder', recorderError.message || recorderError));
+      if(chunks.length === 0) throw new Error(tr('errNoFrames'));
+
+      const blob = new Blob(chunks, { type: mime.split(';')[0] });
+      if(blob.size === 0) throw new Error(tr('errEmptyFile'));
+      return blob;
+    } finally{
+      try{ track.stop(); }catch(e){}
+    }
+  }
+
+  $('exportBtn').addEventListener('click', async ()=>{
+    if(!series || isExporting) return;
+    if(!duration || duration <= 0 || !(exportEnd > exportStart)){
+      setExportError(tr('errDuration0'));
+      return;
+    }
+
+    isExporting = true;
+    pausePlayback();
+    $('exportProgressWrap').style.display='block';
+    $('exportDone').style.display='none';
+    $('exportBtn').disabled = true;
+    $('exportBtn').textContent = tr('genBtnBusy');
+
+    const prevW = canvas.width, prevH = canvas.height;
+    const [w,h] = $('exportRes').value.split('x').map(Number);
+    const fps = Number($('exportFps').value);
+
+    try{
+      let blob = null;
+      let usedFast = false;
+      let fastErrMsg = null;
+      if(window.VideoEncoder && window.VideoFrame){
+        try{
+          blob = await exportFast(w, h, fps);
+          usedFast = true;
+        } catch(fastErr){
+          fastErrMsg = (fastErr && fastErr.message) ? fastErr.message : String(fastErr);
+          console.warn('Fast export unavailable, falling back to compatible method:', fastErr);
+          blob = null;
+        }
+      } else {
+        fastErrMsg = 'WebCodecs (VideoEncoder/VideoFrame) non presente in questo browser.';
+      }
+      if(!blob){
+        blob = await exportRealtime(w, h, fps);
+      }
+
+      const url = URL.createObjectURL(blob);
+      $('exportDone').style.display='block';
+      const modeNote = usedFast
+        ? `<div style="font-family:var(--mono);font-size:10.5px;color:var(--text-faint);margin-top:6px;">⚡ Modalità veloce (WebCodecs)</div>`
+        : `<div style="font-family:var(--mono);font-size:10.5px;color:var(--text-faint);margin-top:6px;">Modalità compatibile (tempo reale)${fastErrMsg ? ' — motivo modalità veloce non attiva: '+fastErrMsg : ''}</div>`;
+      $('exportDone').innerHTML = `<a class="download-link" href="${url}" download="ghostline-overlay.webm">${tr('downloadLink')}</a> <span style="color:var(--text-faint);font-family:var(--mono);font-size:11px;">(${(blob.size/1024/1024).toFixed(1)} MB)</span>${modeNote}`;
+      const a = document.createElement('a');
+      a.href = url; a.download = 'ghostline-overlay.webm';
+      document.body.appendChild(a); a.click(); a.remove();
+
+      $('exportProgressBar').style.width='100%';
+      $('exportProgressText').textContent = tr('progDone');
+
+    } catch(err){
+      console.error('Export error:', err);
+      setExportError((err && err.message) ? err.message : tr('errUnknown'));
+    } finally{
+      canvas.width = prevW; canvas.height = prevH;
+      renderFrame(currentTime);
+      isExporting = false;
+      $('exportBtn').disabled = false;
+      $('exportBtn').textContent = tr('genBtn');
+    }
+  });
+
+  // =========================================================================
+  // DIAGNOSTICS TAB — flight health check (battery sag, wind estimate, motor balance)
+  // =========================================================================
+  const diagMapping = { vbat:null, cellVoltage:null, current:null, mah:null, battTemp:null,
+                         attitudePitch:null, attitudeRoll:null, heading:null, motor:[null,null,null,null] };
+  let diagCharts = { batt:null, wind:null, motor:null };
+  let diagProcessed = false;
+
+  function guessAttitudeField(keyword){
+    let best=null, bestScore=-Infinity;
+    headers.forEach(h=>{
+      const n = h.toLowerCase();
+      if(!n.includes(keyword)) return;
+      let score = 10;
+      if(n.includes('rc')||n.includes('aileron')||n.includes('elevator')||n.includes('stick')||n.includes('percent')||n.includes('command')) score -= 30;
+      if(n.includes('gimbal')) score -= 15;
+      if(n.includes('max')) score -= 20;
+      if(score > bestScore){ bestScore = score; best = h; }
+    });
+    return bestScore > -10 ? best : null;
+  }
+
+  function guessBattTempColumn(){
+    let best=null, bestScore=-Infinity;
+    headers.forEach(h=>{
+      const n = h.toLowerCase();
+      let score = -Infinity;
+      if(n.includes('battery_temp') || n.includes('batt_temp')) score = 20;
+      else if(n.includes('temperature') && n.includes('batt')) score = 15;
+      else if(n.includes('esc_temp')) score = 8;
+      else if(n.includes('temperature')) score = 5;
+      else return;
+      if(n.includes('min') || n.includes('max') || n.includes('limit')) score -= 25;
+      if(score > bestScore){ bestScore = score; best = h; }
+    });
+    return best;
+  }
+
+  function autoGuessDiagMapping(){
+    diagMapping.vbat = guessBest(['vbat','battery_voltage','batt_volt','voltage']);
+    diagMapping.cellVoltage = guessBest(['cell_voltage','cellvoltage','avg_cell_voltage','cellvolt']);
+    diagMapping.current = (()=>{ let best=null,bs=-Infinity; headers.forEach(h=>{ const n=h.toLowerCase(); if(!/current|amperage|amps/.test(n)) return; if(/capacity|mah|max|limit/.test(n)) return; let sc=10; if(/\[a\]|\(a\)|amps?$/.test(n)) sc+=10; if(sc>bs){bs=sc;best=h;} }); return best; })();
+    diagMapping.mah = guessBest(['mah','capacity','consumed']);
+    diagMapping.battTemp = guessBattTempColumn();
+    diagMapping.heading = guessBest(['compass_heading','heading','yaw']);
+    diagMapping.attitudePitch = guessAttitudeField('pitch');
+    diagMapping.attitudeRoll = guessAttitudeField('roll');
+    for(let k=0;k<4;k++){
+      diagMapping.motor[k] = guessBest([`motor[${k}]`, `motor.${k}`, `esc_rpm[${k}]`, `motor${k}`]);
+    }
+  }
+
+  function computeNormalizedTimeArray(){
+    if(!mapping.time || rawRows.length===0) return null;
+    let tRaw = rawRows.map(r=>parseTimeValue(r[mapping.time], mapping.time));
+    const n = mapping.time.toLowerCase();
+    const hasUnitHint = /(^|[^a-z])(ms|us)([^a-z]|$)|milli|micro|second|\(s\)|\[s\]|_s$|datetime/.test(n);
+    if(!hasUnitHint){
+      const v = tRaw.filter(x=>x!==null).sort((a,b)=>a-b);
+      const dts = [];
+      for(let i=1;i<v.length;i++){ const d=v[i]-v[i-1]; if(d>0) dts.push(d); }
+      if(dts.length){
+        dts.sort((a,b)=>a-b);
+        const med = dts[dts.length>>1];           // intervallo tipico tra due campioni
+        const f = med>=500 ? 1e6 : (med>=20 ? 1e3 : 1);
+        if(f!==1) tRaw = tRaw.map(x=> x===null? null : x/f);
+      }
+    }
+    return tRaw;
+  }
+
+  function convertTempToC(value, header){
+    if(value===null || value===undefined || isNaN(value)) return null;
+    const h = (header||'').toLowerCase();
+    const bracket = h.match(/[\(\[]([^\)\]]+)[\)\]]/);
+    const unit = bracket ? bracket[1].trim() : '';
+    if(unit === 'f' || h.includes('fahrenheit')) return (value-32)*5/9;
+    return value;
+  }
+
+  function buildDiagSeries(){
+    const tRaw = computeNormalizedTimeArray();
+    if(!tRaw) return [];
+    const speedFactor = mapping.speed ? detectUnitFactor(mapping.speed, SPEED_TO_KMH) : 1;
+    const idx = [];
+    for(let i=0;i<rawRows.length;i++){ if(tRaw[i]!==null) idx.push(i); }
+    idx.sort((a,b)=>tRaw[a]-tRaw[b]);
+    const t0 = idx.length ? tRaw[idx[0]] : 0;
+    return idx.map(i=>{
+      const row = rawRows[i];
+      return {
+        t: tRaw[i]-t0,
+        vbat: diagMapping.vbat ? toNumber(row[diagMapping.vbat]) : null,
+        cellV: diagMapping.cellVoltage ? toNumber(row[diagMapping.cellVoltage]) : null,
+        current: diagMapping.current ? toNumber(row[diagMapping.current]) : null,
+        battTemp: diagMapping.battTemp ? convertTempToC(toNumber(row[diagMapping.battTemp]), diagMapping.battTemp) : null,
+        throttle: mapping.throttle ? norm('throttle', toNumber(row[mapping.throttle])) : null,
+        motors: diagMapping.motor.map(col => col ? toNumber(row[col]) : null),
+        attPitch: diagMapping.attitudePitch ? toNumber(row[diagMapping.attitudePitch]) : null,
+        attRoll: diagMapping.attitudeRoll ? toNumber(row[diagMapping.attitudeRoll]) : null,
+        heading: diagMapping.heading ? toNumber(row[diagMapping.heading]) : null,
+        gpsSpeed: mapping.speed ? toNumber(row[mapping.speed]) * speedFactor : null,
+      };
+    }).filter(r=> !isNaN(r.t));
+  }
+
+  function movingAverage(arr, w){
+    return arr.map((_,i)=>{
+      const lo=Math.max(0,i-w), hi=Math.min(arr.length-1,i+w);
+      let sum=0, count=0;
+      for(let j=lo;j<=hi;j++){ const v=arr[j]; if(v!==null && v!==undefined && !isNaN(v)){ sum+=v; count++; } }
+      return count ? sum/count : null;
+    });
+  }
+
+  function analyzeBattery(rows){
+    const hasV = rows.some(r=>r.cellV!==null) || rows.some(r=>r.vbat!==null);
+    if(!hasV) return null;
+    let cellCount = Math.max(1, headers.filter(h=>/cell_?voltage\d*/i.test(h)).length);
+    if(!rows.some(r=>r.cellV!==null)){
+      const vbats = rows.map(r=>r.vbat).filter(v=>v!==null && !isNaN(v));
+      if(vbats.length){
+        const maxV = arrMax(vbats);
+        const standard = [1,2,3,4,6,8,10,12];
+        cellCount = standard.reduce((best,c)=> Math.abs(maxV/c - 3.85) < Math.abs(maxV/best - 3.85) ? c : best, 1);
+      }
+    }
+    const cellSeries = rows.map(r => r.cellV!==null ? r.cellV : (r.vbat!==null ? r.vbat/cellCount : null));
+
+    let minCellV = Infinity, sagEvents = [], abruptDrops = 0;
+    for(let i=1;i<rows.length;i++){
+      const v = cellSeries[i];
+      if(v===null || isNaN(v)) continue;
+      if(v < minCellV) minCellV = v;
+      const prevV = cellSeries[i-1];
+      if(prevV!==null && !isNaN(prevV)){
+        const dv = prevV - v;
+        const dt = Math.max(0.001, rows[i].t - rows[i-1].t);
+        const rate = dv/dt;
+        if(rows[i].throttle!==null && rows[i].throttle > 0.7 && v < 3.5 && rate > 0.15){
+          sagEvents.push({ t: rows[i].t, v });
+        }
+        if(dv > 0.08) abruptDrops++;
+      }
+    }
+    const slopeRegular = abruptDrops <= Math.max(2, Math.round(rows.length*0.005));
+    return { cellCount, cellSeries, minCellV: isFinite(minCellV)?minCellV:null, sagEvents, abruptDrops, slopeRegular,
+              hasCurrent: rows.some(r=>r.current!==null), hasTemp: rows.some(r=>r.battTemp!==null) };
+  }
+
+  function analyzeMotors(rows){
+    const present = [0,1,2,3].map(m => rows.some(r=>r.motors[m]!==null && !isNaN(r.motors[m])));
+    if(!present.some(Boolean)) return null;
+    const ranges4 = [0,1,2,3].map(m=>{
+      const vals = rows.map(r=>r.motors[m]).filter(v=>v!==null && !isNaN(v));
+      return vals.length ? { min:arrMin(vals), max:arrMax(vals) } : null;
+    });
+    const gMin = Math.min(...ranges4.filter(Boolean).map(x=>x.min)), gMax = Math.max(...ranges4.filter(Boolean).map(x=>x.max));
+    const normalized = rows.map(r=>({
+      t: r.t,
+      m: r.motors.map((v,idx)=>{
+        if(v===null || isNaN(v) || !ranges4[idx]) return null;
+        const span = (gMax - gMin) || 1;
+        return ((v - gMin)/span)*100;
+      }),
+      attPitch: r.attPitch, attRoll: r.attRoll
+    }));
+
+    const smoothed = [0,1,2,3].map(m => movingAverage(normalized.map(r=>r.m[m]), Math.max(5, Math.round(rows.length*0.02))));
+
+    let levelSums=[0,0,0,0], levelCount=0;
+    normalized.forEach(r=>{
+      if(r.attPitch!==null && r.attRoll!==null && Math.abs(r.attPitch)<5 && Math.abs(r.attRoll)<5 && r.m.every(v=>v!==null)){
+        for(let m=0;m<4;m++) levelSums[m]+=r.m[m];
+        levelCount++;
+      }
+    });
+    let imbalance = null;
+    if(levelCount > 10){
+      const avgs = levelSums.map(s=>s/levelCount);
+      const overallAvg = avgs.reduce((a,b)=>a+b,0)/4;
+      const deviations = avgs.map(a => overallAvg ? ((a-overallAvg)/overallAvg)*100 : 0);
+      let maxIdx = 0;
+      deviations.forEach((d,i)=>{ if(Math.abs(d) > Math.abs(deviations[maxIdx])) maxIdx = i; });
+      if(Math.abs(deviations[maxIdx]) > 15){
+        imbalance = { motor:maxIdx, deviationPct:deviations[maxIdx], avgs };
+      }
+    }
+
+    let spikes = [];
+    normalized.forEach(r=>{
+      if(r.m.every(v=>v!==null)){
+        const maxV = arrMax(r.m), maxIdx = r.m.indexOf(maxV);
+        const others = r.m.filter((_,i)=>i!==maxIdx);
+        const othersAvg = others.reduce((a,b)=>a+b,0)/others.length;
+        if(maxV > 90 && othersAvg < 50 && (maxV-othersAvg) > 45){
+          spikes.push({ t:r.t, motor:maxIdx, value:maxV });
+        }
+      }
+    });
+
+    return { normalized, smoothed, imbalance, spikes, present };
+  }
+
+  function estimateWind(rows){
+    const hasAttitude = rows.some(r=>r.attPitch!==null && r.attRoll!==null);
+    if(!hasAttitude) return null;
+    const bucketSize = 5;
+    const buckets = {};
+    rows.forEach(r=>{
+      if(r.gpsSpeed===null || r.attPitch===null || r.attRoll===null) return;
+      const tilt = Math.sqrt(r.attPitch*r.attPitch + r.attRoll*r.attRoll);
+      const b = Math.floor(r.gpsSpeed/bucketSize);
+      (buckets[b] = buckets[b]||[]).push(tilt);
+    });
+    const baseline = {};
+    Object.keys(buckets).forEach(b=>{
+      const arr = buckets[b].slice().sort((x,y)=>x-y);
+      baseline[b] = arr[Math.floor(arr.length*0.2)] ?? arr[0];
+    });
+
+    const K = 1.8; // heuristic calibration: km/h of wind per degree of excess tilt
+    const raw = rows.map(r=>{
+      if(r.attPitch===null || r.attRoll===null) return { t:r.t, wind:null, heading:r.heading };
+      const tilt = Math.sqrt(r.attPitch*r.attPitch + r.attRoll*r.attRoll);
+      let excess;
+      if(r.gpsSpeed!==null && r.gpsSpeed < 1.5){
+        excess = Math.max(0, tilt - 2);
+      } else if(r.gpsSpeed!==null){
+        const b = Math.floor(r.gpsSpeed/bucketSize);
+        excess = Math.max(0, tilt - (baseline[b] ?? 2));
+      } else {
+        excess = Math.max(0, tilt - 2);
+      }
+      return { t:r.t, wind: excess*K, heading:r.heading };
+    });
+    const smoothedWind = movingAverage(raw.map(r=>r.wind), 15);
+    const series = raw.map((r,i)=>({ t:r.t, wind:smoothedWind[i], heading:r.heading }));
+
+    const valid = series.filter(w=>w.wind!==null);
+    const avgWind = valid.length ? valid.reduce((a,b)=>a+b.wind,0)/valid.length : 0;
+    const maxWind = valid.length ? arrMax(valid.map(w=>w.wind)) : 0;
+
+    let direction = null;
+    const highWind = series.filter(w=> w.wind!==null && w.heading!==null && w.wind > avgWind);
+    if(highWind.length){
+      let sinSum=0, cosSum=0;
+      highWind.forEach(w=>{ const rad = (w.heading+180)*Math.PI/180; sinSum += Math.sin(rad); cosSum += Math.cos(rad); });
+      direction = (Math.atan2(sinSum,cosSum)*180/Math.PI + 360) % 360;
+    }
+    return { series, avgWind, maxWind, direction };
+  }
+
+  function computeHealthReport(rows){
+    const battery = analyzeBattery(rows);
+    const motors = analyzeMotors(rows);
+    const wind = estimateWind(rows);
+    let score = 100;
+    const alerts = [];
+
+    if(battery){
+      if(battery.minCellV!==null && battery.minCellV < 3.2){
+        score -= 25; alerts.push({level:'critical', message: tr('alertVoltageCritical', battery.minCellV.toFixed(2))});
+      } else if(battery.sagEvents.length){
+        score -= 12; alerts.push({level:'warning', message: tr('alertVoltageSag', battery.sagEvents.length)});
+      }
+      if(!battery.slopeRegular){
+        score -= 10; alerts.push({level:'warning', message: tr('alertVoltageIrregular')});
+      }
+    }
+    if(motors && motors.imbalance){
+      const sev = Math.abs(motors.imbalance.deviationPct);
+      if(sev > 25){ score -= 20; alerts.push({level:'critical', message: tr('alertMotorImbalanceCritical', motors.imbalance.motor+1, sev.toFixed(0))}); }
+      else { score -= 10; alerts.push({level:'warning', message: tr('alertMotorImbalance', motors.imbalance.motor+1, sev.toFixed(0))}); }
+    }
+    if(motors && motors.spikes.length > 3){
+      score -= 8; alerts.push({level:'warning', message: tr('alertMotorSpikes', motors.spikes.length)});
+    }
+    if(wind && wind.maxWind > 25){
+      alerts.push({level:'info', message: tr('alertWindHigh', Math.round(wind.maxWind))});
+    }
+    if(alerts.length===0){
+      alerts.push({level:'info', message: tr('alertAllGood')});
+    }
+    score = Math.max(1, Math.min(100, Math.round(score)));
+    return { score, alerts, battery, motors, wind };
+  }
+
+  function generateRecommendations(report){
+    const recs = [];
+    const b = report.battery, m = report.motors, w = report.wind;
+
+    if(b){
+      if(b.minCellV!==null && b.minCellV < 3.2){
+        recs.push(tr('recVoltageCriticalLimit'));
+      } else if(b.sagEvents.length){
+        recs.push(tr('recAvoidFullThrottleLowBatt'));
+      }
+      if(!b.slopeRegular){
+        recs.push(tr('recCheckBatteryHealth'));
+      }
+      if(b.minCellV!==null && b.minCellV >= 3.5 && b.sagEvents.length===0 && b.slopeRegular){
+        recs.push(tr('recBatteryGood'));
+      }
+    }
+    if(m){
+      if(m.imbalance){
+        recs.push(tr('recCheckMotor', m.imbalance.motor+1));
+      }
+      if(m.spikes.length > 3){
+        recs.push(tr('recCheckDesync'));
+      }
+      if(!m.imbalance && m.spikes.length <= 3){
+        recs.push(tr('recMotorsGood'));
+      }
+    }
+    if(w){
+      if(w.maxWind > 25){
+        recs.push(tr('recHighWindCaution'));
+      } else if(w.avgWind < 10){
+        recs.push(tr('recCalmConditions'));
+      }
+    }
+    if(recs.length===0){
+      recs.push(tr('recAllGoodKeepUp'));
+    }
+    return recs;
+  }
+
+  function scoreColor(score){
+    if(score >= 80) return '#4CFF9E';
+    if(score >= 50) return '#FFB238';
+    return '#FF5C6A';
+  }
+
+  const CHART_DARK = {
+    responsive:true, maintainAspectRatio:false,
+    interaction:{ mode:'index', intersect:false },
+    plugins:{ legend:{ labels:{ color:'#E8F0EA', font:{family:"'JetBrains Mono', monospace", size:10.5} } } },
+    scales:{
+      x:{ ticks:{ color:'#7C9186', font:{family:"'JetBrains Mono', monospace", size:9.5} }, grid:{ color:'rgba(255,255,255,0.05)' } },
+      y:{ ticks:{ color:'#7C9186', font:{family:"'JetBrains Mono', monospace", size:9.5} }, grid:{ color:'rgba(255,255,255,0.05)' } }
+    }
+  };
+
+  function renderBatteryChart(rows, battery){
+    const ctx = $('battChart').getContext('2d');
+    if(diagCharts.batt) diagCharts.batt.destroy();
+    const labels = rows.map(r=>r.t.toFixed(0));
+    const datasets = [{
+      label:'Voltage (V/cell)', data: battery.cellSeries, borderColor:'#4CFF9E', backgroundColor:'transparent',
+      borderWidth:1.6, pointRadius:0, yAxisID:'y', tension:0.15
+    }];
+    if(battery.hasCurrent){
+      datasets.push({ label:'Current (A)', data: rows.map(r=>r.current), borderColor:'#4FD3FF', backgroundColor:'transparent',
+        borderWidth:1.2, pointRadius:0, yAxisID:'y1', tension:0.15 });
+    }
+    datasets.push({ label:'Throttle (%)', data: rows.map(r=>r.throttle!==null? r.throttle*100 : null), borderColor:'rgba(255,178,56,0.55)',
+      backgroundColor:'rgba(255,178,56,0.08)', fill:true, borderWidth:1, pointRadius:0, yAxisID:'y2', tension:0.1 });
+    if(battery.hasTemp){
+      datasets.push({ label:'Batt Temp (°C)', data: rows.map(r=>r.battTemp), borderColor:'#FF5C6A', backgroundColor:'transparent',
+        borderWidth:1.2, pointRadius:0, yAxisID:'y1', tension:0.15, borderDash:[4,3] });
+    }
+    diagCharts.batt = new Chart(ctx, {
+      type:'line', data:{ labels, datasets },
+      options: { ...CHART_DARK,
+        scales:{
+          x: CHART_DARK.scales.x,
+          y:{ ...CHART_DARK.scales.y, position:'left', title:{display:true,text:'V/cell',color:'#7C9186',font:{size:9.5}} },
+          y1:{ position:'right', ticks:{color:'#7C9186',font:{size:9.5}}, grid:{display:false} },
+          y2:{ display:false, min:0, max:100 }
+        }
+      }
+    });
+  }
+
+  function renderWindChart(wind){
+    const ctx = $('windChart').getContext('2d');
+    if(diagCharts.wind) diagCharts.wind.destroy();
+    diagCharts.wind = new Chart(ctx, {
+      type:'line',
+      data:{ labels: wind.series.map(w=>w.t.toFixed(0)), datasets:[{
+        label:'Vento stimato (km/h)', data: wind.series.map(w=>w.wind), borderColor:'#4FD3FF',
+        backgroundColor:'rgba(79,211,255,0.1)', fill:true, borderWidth:1.6, pointRadius:0, tension:0.2
+      }]},
+      options: CHART_DARK
+    });
+  }
+
+  function renderMotorChart(motors){
+    const ctx = $('motorChart').getContext('2d');
+    if(diagCharts.motor) diagCharts.motor.destroy();
+    const colors = ['#4CFF9E','#FFB238','#4FD3FF','#FF5C6A'];
+    const datasets = [0,1,2,3].filter(m=>motors.present[m]).map(m=>({
+      label:`Motor ${m}`, data: motors.smoothed[m], borderColor: colors[m], backgroundColor:'transparent',
+      borderWidth:1.4, pointRadius:0, tension:0.15
+    }));
+    diagCharts.motor = new Chart(ctx, {
+      type:'line',
+      data:{ labels: motors.normalized.map(r=>r.t.toFixed(0)), datasets },
+      options: { ...CHART_DARK, scales:{ x:CHART_DARK.scales.x, y:{ ...CHART_DARK.scales.y, min:0, max:100, title:{display:true,text:'%',color:'#7C9186',font:{size:9.5}} } } }
+    });
+  }
+
+  function renderDiagTab(){
+    if(!rawRows.length || !mapping.time){
+      $('diagEmpty').style.display = 'flex';
+      $('diagContent').style.display = 'none';
+      return;
+    }
+    $('diagEmpty').style.display = 'none';
+    $('diagContent').style.display = 'block';
+
+    autoGuessDiagMapping();
+    const rows = buildDiagSeries();
+    const report = computeHealthReport(rows);
+
+    const color = scoreColor(report.score);
+    $('healthScoreNum').textContent = report.score;
+    $('healthScoreNum').style.color = color;
+    const circumference = 2*Math.PI*52;
+    const offset = circumference * (1 - report.score/100);
+    const arc = $('healthRingArc');
+    arc.setAttribute('stroke-dasharray', circumference.toFixed(1));
+    arc.setAttribute('stroke-dashoffset', offset.toFixed(1));
+    arc.setAttribute('stroke', color);
+    $('healthDesc').textContent = tr('healthDescScored', report.score);
+
+    const alertsList = $('alertsList');
+    alertsList.innerHTML = '';
+    report.alerts.forEach(a=>{
+      const div = document.createElement('div');
+      div.className = `alert-item ${a.level}`;
+      div.innerHTML = `<span class="dot"></span><span>${a.message}</span>`;
+      alertsList.appendChild(div);
+    });
+
+    const recsList = $('recsList');
+    recsList.innerHTML = '';
+    generateRecommendations(report).forEach(text=>{
+      const div = document.createElement('div');
+      div.className = 'rec-item';
+      div.innerHTML = `<span class="rec-icon">→</span><span>${text}</span>`;
+      recsList.appendChild(div);
+    });
+
+    if(report.battery){
+      renderBatteryChart(rows, report.battery);
+      $('battSummary').textContent = tr('battSummaryText',
+        report.battery.cellCount, report.battery.minCellV!==null ? report.battery.minCellV.toFixed(2) : '--',
+        report.battery.slopeRegular ? tr('slopeRegular') : tr('slopeIrregular'));
+      $('battChart').closest('.diag-chart-block').style.display = 'block';
+    } else {
+      $('battChart').closest('.diag-chart-block').style.display = 'none';
+    }
+
+    if(report.wind){
+      renderWindChart(report.wind);
+      $('windSummary').textContent = tr('windSummaryText', Math.round(report.wind.avgWind), Math.round(report.wind.maxWind));
+      $('windChart').closest('.diag-chart-block').style.display = 'block';
+    } else {
+      $('windChart').closest('.diag-chart-block').style.display = 'none';
+    }
+
+    if(report.motors){
+      renderMotorChart(report.motors);
+      $('motorSummary').textContent = report.motors.imbalance
+        ? tr('motorSummaryImbalance', report.motors.imbalance.motor+1, Math.abs(report.motors.imbalance.deviationPct).toFixed(0))
+        : tr('motorSummaryOk');
+      $('motorChart').closest('.diag-chart-block').style.display = 'block';
+    } else {
+      $('motorChart').closest('.diag-chart-block').style.display = 'none';
+    }
+
+    diagProcessed = true;
+  }
+
+  function switchTab(tab){
+    const isDiag = tab === 'diag';
+    $('tabOverlay').style.display = isDiag ? 'none' : 'grid';
+    $('tabDiag').style.display = isDiag ? 'block' : 'none';
+    $('tabBtnOverlay').classList.toggle('active', !isDiag);
+    $('tabBtnDiag').classList.toggle('active', isDiag);
+    if(isDiag) renderDiagTab();
+  }
+  $('tabBtnOverlay').addEventListener('click', ()=>switchTab('overlay'));
+  $('tabBtnDiag').addEventListener('click', ()=>switchTab('diag'));
+  $('diagGoToUpload').addEventListener('click', ()=>switchTab('overlay'));
+
+  applyLanguage();
+
+})();
+</script>
+</body>
+</html>

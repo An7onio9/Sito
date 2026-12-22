@@ -293,3 +293,6 @@ footer a{color:var(--mut)}footer a:hover{color:var(--ac)}footer p+p{margin-top:6
 .tagrow{display:flex;flex-wrap:wrap;gap:8px}
 .tagrow span{padding:6px 12px;border:1px solid var(--line);border-radius:2px;font:400 .85rem var(--sans);color:var(--mut);transition:border-color .25s,color .25s}
 @media(hover:hover){.tagrow span:hover{border-color:var(--ac);color:var(--tx)}}
+
+/* Etichetta "Da migliorare": come NEW ma tratteggiata e senza pulsazione */
+.new.wip{border-style:dashed;border-color:var(--mut);color:var(--mut);animation:none}

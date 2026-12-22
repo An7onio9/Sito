@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sito-pi-lilac.vercel.app/sitemap.xml
+Sitemap: www.antoniocostantino.me/sitemap.xml
