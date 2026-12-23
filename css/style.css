@@ -303,3 +303,6 @@ footer a{color:var(--mut)}footer a:hover{color:var(--ac)}footer p+p{margin-top:6
 .set[aria-hidden=true]{display:none}
 .marq.ready .set[aria-hidden=true]{display:flex}
 @media(prefers-reduced-motion:reduce){.marq{cursor:auto;overflow:visible}.marq.ready .set[aria-hidden=true]{display:none}}
+/* ===== Card log di volo (Chi sono) ===== */
+.facts .card-full{grid-column:1/-1}
+.facts .card-full .new{margin-left:0}
