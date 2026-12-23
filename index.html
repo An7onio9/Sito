@@ -6,21 +6,21 @@
 <title>Antonio Costantino | Foto e riprese aeree con drone</title>
 <meta name="description" content="Foto e riprese aeree con drone per raccontare il territorio da una prospettiva diversa: borghi, eventi e luoghi di lavoro. Pilota UAS certificato e assicurato.">
 <meta name="theme-color" content="#0c1520">
-<link rel="canonical" href="https://sito-pi-lilac.vercel.app/">
+<link rel="canonical" href="https://www.antoniocostantino.me/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="Antonio Costantino">
-<meta property="og:url" content="https://sito-pi-lilac.vercel.app/">
+<meta property="og:url" content="https://www.antoniocostantino.me/">
 <meta property="og:title" content="Antonio Costantino | Foto e riprese aeree con drone">
 <meta property="og:description" content="Foto e riprese aeree con drone per raccontare il territorio da una prospettiva diversa: borghi, eventi e luoghi di lavoro. Pilota UAS certificato e assicurato.">
-<meta property="og:image" content="https://sito-pi-lilac.vercel.app/png/og.jpg">
+<meta property="og:image" content="https://www.antoniocostantino.me/png/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Antonio Costantino, foto e riprese aeree con drone">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Antonio Costantino | Foto e riprese aeree con drone">
 <meta name="twitter:description" content="Foto e riprese aeree con drone per raccontare il territorio da una prospettiva diversa: borghi, eventi e luoghi di lavoro. Pilota UAS certificato e assicurato.">
-<meta name="twitter:image" content="https://sito-pi-lilac.vercel.app/png/og.jpg">
+<meta name="twitter:image" content="https://www.antoniocostantino.me/png/og.jpg">
 <link rel="icon" href="png/ico/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="png/ico/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="png/ico/apple-touch-icon.png">
@@ -146,7 +146,7 @@
 </section>
 
 <div class="strip"><div class="wrap"><span class="lbl">Pubblicato su · Realizzato per</span>
- <div class="marq"><div class="track"><div class="set"><a href="#collaborazioni">VastoWeb</a><a href="#collaborazioni">CMW - Wiking Group</a><a href="#collaborazioni">La Cantera</a><a href="#collaborazioni">Evento Santalù</a><a href="#collaborazioni">Fiera imprese simulate</a></div><div class="set" aria-hidden="true"><a href="#collaborazioni" tabindex="-1">VastoWeb</a><a href="#collaborazioni" tabindex="-1">CMW - Wiking Group</a><a href="#collaborazioni" tabindex="-1">La Cantera</a><a href="#collaborazioni" tabindex="-1">Evento Santalù</a><a href="#collaborazioni" tabindex="-1">Fiera imprese simulate</a></div></div></div></div></div>
+ <div class="marq"><div class="track"><div class="set"><a href="#collaborazioni">VastoWeb</a><a href="#collaborazioni">CMW - Wiking Group</a><a href="#collaborazioni">La Cantera</a><a href="#collaborazioni">Evento Santalù</a><a href="#collaborazioni">Fiera imprese simulate</a></div></div></div></div></div>
 
 <section id="lavori">
  <div class="wrap">
@@ -449,6 +449,39 @@ document.querySelectorAll('[data-work]').forEach(a=>a.addEventListener('click',e
  $('#lavori').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
  setTimeout(()=>t.click(),520);
 }));
+
+/* Striscia dei nomi: scorre da sola, ma si può anche trascinare (mouse) o far scorrere col dito */
+(function(){
+ const m=document.querySelector('.marq'),tr0=m&&m.querySelector('.track'),set=m&&m.querySelector('.set');
+ if(!m||!set)return;
+ for(let i=0;i<2;i++){const c=set.cloneNode(true);c.setAttribute('aria-hidden','true');c.querySelectorAll('a').forEach(a=>a.tabIndex=-1);tr0.appendChild(c)}
+ m.classList.add('ready');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=.04; // pixel al millisecondo (circa 40 al secondo)
+ let pos=0,exp=0,last=0,hover=false,down=false,sx=0,sl=0,moved=0,holdUntil=0;
+ const W=()=>set.offsetWidth;
+ const start=()=>{pos=W();m.scrollLeft=pos;exp=m.scrollLeft;requestAnimationFrame(tick)};
+ function tick(t){
+  const dt=Math.min(t-last,50);last=t;const w=W();
+  if(w){
+   if(!down&&m.scrollLeft!==exp){pos=m.scrollLeft;holdUntil=t+1800}            // l'ha mossa il dito: aspetto prima di ripartire
+   if(!down&&!hover&&!reduce&&t>holdUntil){pos+=SPEED*dt}
+   if(pos>=2*w)pos-=w;else if(pos<w)pos+=w;                                    // giro continuo
+   if(Math.abs(m.scrollLeft-pos)>=1||!down){m.scrollLeft=pos}
+   exp=m.scrollLeft;
+  }
+  requestAnimationFrame(tick);
+ }
+ m.addEventListener('mouseenter',()=>hover=true);m.addEventListener('mouseleave',()=>hover=false);
+ m.addEventListener('focusin',()=>hover=true);m.addEventListener('focusout',()=>hover=false);
+ m.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=0;sx=e.clientX;sl=pos=m.scrollLeft;m.classList.add('dragging')});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,w=W();moved=Math.max(moved,Math.abs(dx));pos=sl-dx;
+  if(pos>=2*w){sl-=w;pos-=w}else if(pos<w){sl+=w;pos+=w}m.scrollLeft=pos;exp=m.scrollLeft});
+ const end=t=>{if(!down)return;down=false;m.classList.remove('dragging');holdUntil=performance.now()+1500};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ m.addEventListener('click',e=>{if(moved>5){e.preventDefault();e.stopPropagation();moved=0}},true);
+ m.addEventListener('dragstart',e=>e.preventDefault());
+ document.fonts&&document.fonts.ready?document.fonts.ready.then(start):start();
+})();
 
 /* Menu mobile */
 const menu=$('#menu'),burger=$('#burger');

@@ -232,9 +232,8 @@ footer a{color:var(--mut)}footer a:hover{color:var(--ac)}footer p+p{margin-top:6
 /* ===== Striscia "Pubblicato su" che scorre ===== */
 .strip .wrap{flex-wrap:nowrap;gap:28px}
 .strip .lbl{flex:none}
-.marq{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.track{display:flex;width:max-content;animation:marq 38s linear infinite}
-.marq:hover .track,.marq:focus-within .track{animation-play-state:paused}
+.marq{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.track{display:flex;width:max-content}
 .set{display:flex}
 .set a{white-space:nowrap;padding-right:44px;position:relative}
 .set a::after{content:"◆";position:absolute;right:16px;top:50%;translate:0 -50%;font:.5rem var(--sans);color:var(--ac)}
@@ -296,3 +295,11 @@ footer a{color:var(--mut)}footer a:hover{color:var(--ac)}footer p+p{margin-top:6
 
 /* Etichetta "Da migliorare": come NEW ma tratteggiata e senza pulsazione */
 .new.wip{border-style:dashed;border-color:var(--mut);color:var(--mut);animation:none}
+
+/* Striscia: trascinabile con il mouse, scorrevole col dito; le copie servono al giro continuo */
+.marq::-webkit-scrollbar{display:none}
+.marq.dragging{cursor:grabbing;user-select:none}
+.marq a{-webkit-user-drag:none}
+.set[aria-hidden=true]{display:none}
+.marq.ready .set[aria-hidden=true]{display:flex}
+@media(prefers-reduced-motion:reduce){.marq{cursor:auto;overflow:visible}.marq.ready .set[aria-hidden=true]{display:none}}
